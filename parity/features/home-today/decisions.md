@@ -18,3 +18,7 @@
 | D14 | 2026-11-30 | Streak `… to keep it` pill: active, `hoursLeft` present, and today's `recentHistory` mark not COMPLETED (iOS: last cell of `week`; Android: `week[todayIndex]`); no mark → no pill | Same signal on both apps |
 | D15 | 2026-11-30 | Side margins stay Home's 18 (prototype 16); rails run edge to edge from 18 | Home's existing gutter on both apps |
 | D16 | 2026-11-30 | See all shows whenever the rail has challenges (Android's old rule also needed a full first page) | TODAY-KEEP-10 |
+| D17 | 2026-11-30 | Stats strip: a row with room for ≥ 10 between items spreads them evenly (equal gaps, edges included); otherwise packed 10 apart from the leading edge | The user: "161 kcal · 1.3mi · 24m should occupy the full row" |
+| D18 | 2026-11-30 | Start tile content centred both ways in the dashed tile | The user: "+ Start workout is not centre-aligned in the dotted box" |
+| D19 | 2026-11-30 | Challenge tile 136 wide (was 104), padding 10, radius 18; figure 44 / 34; name 13.5, status 11.5, `Day X` 11.5; chat 16 in 26; check 22 | The user: "the card is way too small; increase its width and fonts". At 104 the status line was cut to "Nothing yet to…" |
+| D20 | 2026-11-30 | Full Body challenge tile shows the routine's own icon (primary, 0.8 of the figure), not the target | The user's ask; matches every other challenge card (`ChallengeWorkoutGlyph` / `ChallengeWorkoutIcon`) |

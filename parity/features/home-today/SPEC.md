@@ -1,7 +1,7 @@
 ---
 feature: home-today
 title: Home "Today" section (Bento)
-version: 1
+version: 1.2
 last_updated: 2026-11-30
 owners: [ios, android]
 design_ref: docs/screens/home/today-section.html?only=D
@@ -34,7 +34,7 @@ Backend side: `Buzzend Design/today-bento-backend-prompt.md`.
 | TODAY-KEEP-06 | Workout rail: one tile per Full Body run (newest first, tap → that run's detail sheet), then one per single workout (tap → own Stats on Day), then Start workout (new user: Add activity), always last | yes |
 | TODAY-KEEP-07 | Stats strip: reps (runs + singles), kcal, distance in the user's unit, active time, from the existing data | yes |
 | TODAY-KEEP-08 | Challenge rail: running first, then upcoming, paged exactly as today (next page at the end, spinner tile while loading) | yes |
-| TODAY-KEEP-09 | Challenge tile: figure (single · Multi first figure + `+N` · Full Body target icon), name, `Day X` (existing rule) or `Upcoming`, Elimination mark, tap → challenge, chat glyph → group chat | yes |
+| TODAY-KEEP-09 | Challenge tile: figure (single · Multi first figure + `+N` · Full Body the routine's own icon, MODIFIED v1.2), name, `Day X` (existing rule) or `Upcoming`, Elimination mark, tap → challenge, chat glyph → group chat | yes |
 | TODAY-KEEP-10 | `See all` opens My Challenges (hidden when there are no challenges); no challenges → **No challenges yet** row + **Browse** (opens Discover) | yes |
 | TODAY-RULE-01 | Status line and ✓ come only from the backend's `today` block. Never computed or guessed in the app | yes |
 | TODAY-RULE-02 | Elimination status: out → `You're out`; met → `Done` + green ✓ corner; else what's left (see Details) | yes |
@@ -100,6 +100,23 @@ safe; the response then has no `today` and TODAY-EDGE-01 applies.
 - The streak page, step goal picker, run detail sheet, Stats, My Challenges, Discover and chat screens themselves.
 - `today.dayNo` is decoded but `Day X` keeps its existing rule (no change of source).
 
+## Layout changes v1.2 (2026-11-30, the user's review of the build; decisions D17–D20)
+These replace the matching numbers in the app prompt §Layout.
+- **Stats strip (D17):** when a row has room for at least 10 between items, its items spread evenly across the
+  full width: equal gaps, the two edges included. A row without that room (wrapped at a large font size) packs its
+  items 10 apart from the leading edge, as before.
+- **Start tile (D18):** the + tile, `Start` and `workout` are centred in the dashed tile, across and up-down.
+- **Challenge tile (D19):** 136 wide, padding 10, radius 18.
+  - Figure tile 44 (radius 13), figure 34. `+N` chip 16 tall, 9.5 / 900, at least 18 wide, offset 8.5 / 6.5.
+  - Name 13.5 / 800, 7 below the figure. Status line 11.5 / 800 (Standard 700). `Day X` 11.5 / 700.
+  - Elimination mark icon 10. Corner check 22, 7 in. Chat glyph 16 in a 26 frame (44 tap area).
+  - The loading tile has the same frame.
+- **Full Body figure (D20):** the routine's own icon (Trio / Quad / Penta) at 0.8 of the figure, in primary, as on
+  every other challenge card. It replaces the target icon.
+- The status line (`Nothing yet today` etc.) is kept (TODAY-RULE-02 / 03 / 04). It was cut short at the old width.
+
 ## Changelog
 - v1 (2026-11-30): initial spec from `today-bento-app-prompt.md`.
+- v1.2 (2026-11-30): the user's review: stats strip spread across the row, Start tile centred, bigger challenge
+  tile, Full Body routine icon (D17–D20, "Layout changes v1.2").
 - v1.1 (2026-11-30): decisions D7–D16 from aligning the two builds (singular Multi names, no `0 … left`, note order, steps-off tile, stars at 0, ✎ colour).

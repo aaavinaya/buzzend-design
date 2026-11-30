@@ -1,7 +1,7 @@
 ---
 feature: home-today
 platform: android
-spec_version: 1
+spec_version: 1.2
 last_updated: 2026-11-30
 ---
 
@@ -28,7 +28,7 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-KEEP-06 | MATCH | `TodayWorkoutRail.kt`: `myDay.routines` (→ `openedRun`), singles (→ Stats), Start / Add last |
 | TODAY-KEEP-07 | MATCH | Stats strip: reps total, `WorkoutMetrics.calories`, `distanceLabel`, `activeLabel` |
 | TODAY-KEEP-08 | MATCH | `ChainedPaginator(ACTIVE, FUTURE)` unchanged; at-end trigger → `loadMoreChallenges`; `LoadingTile` |
-| TODAY-KEEP-09 | MATCH | `ChallengeTile`: workout mark (single · Multi +N · Full Body target), name, `Day X` / `Upcoming`, compact Elimination mark, tap → `onOpenChallengeCard`, chat → `onOpenChallengeChat` |
+| TODAY-KEEP-09 | MATCH | `ChallengeTile`: workout mark (single · Multi +N · Full Body routine icon), name, `Day X` / `Upcoming`, compact Elimination mark, tap → `onOpenChallengeCard`, chat → `onOpenChallengeChat` · v1.2: Full Body = the routine icon (D20), tile 136 wide (D19) |
 | TODAY-KEEP-10 | MATCH | See all iff challenges non-empty (D16) → My Challenges; `NoChallengesRow` Browse → Discover |
 | TODAY-RULE-01 | MATCH | Status only from `HomeChallengeCard.today` via `HomeTodayStatus.line` |
 | TODAY-RULE-02 | MATCH | `HomeTodayStatus` elimination line / `multiLeft` / `singleLeft` (D7, D8) |
@@ -51,5 +51,9 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-COPY-06 | MATCH | `HomeTodayStatus` challenge / run / single / streak / steps labels |
 
 ## Notes
+- v1.2 (2026-11-30, the user's review, D17–D20): `SpreadEvenly` arrangement on the strip's `FlowRow`; `RailTile(centered
+  = true)` for the Start tile; tile constants in `TodayChallengeRail.kt` (136 / 10 / 18, figure 44 / 34, name 13.5,
+  status 11.5, day 11.5, chat 16 in 26, check 22); Full Body figure through `ChallengeWorkoutIcon` (routine icon).
+  Tests `TodayLayoutTest`; checked on the emulator (strip, Start tile, wider tiles with "Nothing yet today" in full).
 - Status lines need the backend's `includeToday` / `today` (today-bento-backend-prompt.md); until it ships every running tile shows `Day X` only (TODAY-EDGE-01).
 - Built and unit-tested; not yet checked on a device against the prototype (test-matrix.md).

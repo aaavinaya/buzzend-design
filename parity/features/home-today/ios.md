@@ -1,7 +1,7 @@
 ---
 feature: home-today
 platform: ios
-spec_version: 1
+spec_version: 1.2
 last_updated: 2026-11-30
 ---
 
@@ -28,7 +28,7 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-KEEP-06 | MATCH | `TodayWorkoutRail`: `MyDay.routines` (→ `openedRun`), singles (→ Stats), Start / Add last |
 | TODAY-KEEP-07 | MATCH | `TodayStatsStrip`: `repsTotal`, `ActivityStats` kcal, `MeasurementSettings` distance, `activeLabel` |
 | TODAY-KEEP-08 | MATCH | `ChallengesRailViewModel` (moved unchanged); `onAppear` of last tile → `loadMoreIfNeeded`; `TodayChallengeLoadingTile` |
-| TODAY-KEEP-09 | MATCH | `TodayChallengeTile`: `TodayChallengeFigure` (single · Multi +N · Full Body target), name, `Day X` / `Upcoming`, `TodayEliminationMark`, tap → `onOpenChallenge`, chat → `ChallengeRoute` |
+| TODAY-KEEP-09 | MATCH | `TodayChallengeTile`: `TodayChallengeFigure` (single · Multi +N · Full Body routine icon), name, `Day X` / `Upcoming`, `TodayEliminationMark`, tap → `onOpenChallenge`, chat → `ChallengeRoute` · v1.2: Full Body = the routine icon (D20), tile 136 wide (D19) |
 | TODAY-KEEP-10 | MATCH | `TodayChallengeRail` header See all iff challenges non-empty → `showMyChallenges`; `TodayNoChallengesRow` Browse → `onBrowseChallenges` |
 | TODAY-RULE-01 | MATCH | Status only from `HomeChallenge.today` via `HomeTodayStatus.line` |
 | TODAY-RULE-02 | MATCH | `HomeTodayStatus.eliminationLine` / `leftText` (out → met → left; D7, D8) |
@@ -51,5 +51,9 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-COPY-06 | MATCH | `HomeTodayStatus.challengeAccessibilityLabel`, `runAccessibilityLabel`, `singleAccessibilityLabel`, `streakAccessibilityLabel`, `stepsAccessibilityLabel` |
 
 ## Notes
+- v1.2 (2026-11-30, the user's review, D17–D20): `TodayFlowLayout(spreadsRows: true)` + `evenGap(free:count:minimum:)`
+  spread the stats strip; the Start tile is centred (`TodayWorkoutRail.startTile`); `TodayChallengeMetrics` (136 / 10 /
+  18, figure 44 / 34, name 13.5, status 11.5, day 11.5, chat 16 in 26, check 22); Full Body figure through
+  `ChallengeWorkoutGlyph` (routine icon). Tests `TodayLayoutTests`. Build-for-testing only.
 - Status lines need the backend's `includeToday` / `today` (today-bento-backend-prompt.md); until it ships every running tile shows `Day X` only (TODAY-EDGE-01).
 - Built and unit-tested; not yet checked on a device against the prototype (test-matrix.md).
