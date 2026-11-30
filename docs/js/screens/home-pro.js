@@ -463,32 +463,27 @@ window.HomePro = (function () {
          completion %. `c.p` is therefore day/days, and the day count lives in the meta line;
        · the ring and the figure take the per-exercise accent, and both mute to a grey once ended, so a
          finished challenge reads as done at a glance. */
+  /* My Challenges — matched to the app (ChallengesSection.swift, Nov 2026). A vertical card, 172 × 124 fixed:
+     row 1 ring 56 (glyph 36) + the chat glyph (18, accent, no border) · row 2 the name (14/800, 1 line) ·
+     row 3 "Day X" (11/700, accent) and, for an Elimination challenge, the compact ELIMINATION badge.
+     Colour by rail position, never orange on Home: blue → purple → green → amber, then round again.
+     Card = a diagonal tint of the accent (12% → 4%) with a 1.5px border at 25%; the ring's track is the
+     accent at 30% so it stays visible on the tint. The Elimination badge keeps its own orange. */
+  const HOME_ACCENTS = ["#3B82F6", "#8B5CF6", "#14BB4C", "#F59E0B"];
   function challengesPro(state, d) {
-    const h = `<div class="sec"><h2>Active challenges</h2><a href="my-challenges.html">See all</a></div>`;
+    const h = `<div class="sec"><h2>My Challenges</h2>${d.challenges.length ? `<a href="my-challenges.html">See all</a>` : ""}</div>`;
     if (!d.challenges.length) return h + H.empty("trophy", "No challenges yet", "Join a challenge to compete with friends and stay motivated.", "Browse challenges");
-    // The accent lives in Social.ACT, the one palette the whole prototype reads. Guarded because the
-    // layout playground (builder.html) mounts this rail too and may not have that module loaded.
-    const accentOf = (k) => {
-      const A = (window.Social && window.Social.ACT) || [];
-      const hit = A.find((a) => a.key === k || a.i === k);
-      return (hit && hit.c) || "var(--primary)";
-    };
-    return h + `<div class="h-scroll">` + d.challenges.map((c) => {
-      const ended = c.status === "ended";
-      const accent = ended ? "var(--text-tertiary)" : accentOf(c.i);
-      const ring = H.ring({
-        pct: ended ? 100 : c.p, size: 68, r: 31.5, stroke: 5, track: "var(--surface-alt)", prog: accent,
-        // The exercise ILLUSTRATION inside the ring, at the app's 44-in-68. The RATIO had to come down as
-        // the sizes went up (40-in-56 = 0.71 ran the art into the stroke): the ink is not centred in these
-        // assets — the sit-up's widest point sits ~8px BELOW centre, where the circle has already narrowed
-        // — so a chord measured through the centre flatters it. 0.65 puts that point at r≈23 against a 29
-        // inner radius. An unknown exercise falls back to the trophy, as the app's WorkoutGlyph does.
-        center: window.Icons.workout(c.i, 44) || `<span style="color:${accent}">${I("trophy", 26)}</span>`,
-      });
-      return `<div class="chalx">
-        <div class="chalx-ring">${ring}</div>
-        <div class="chalx-info"><div class="cx-name">${c.n}</div><div class="cx-meta">${c.m}</div></div>
-        <button class="chalx-chat" onclick="Buzzend.alert({icon:'comment',title:'${c.n} · Chat',message:'Open the challenge group chat to cheer members on and share your progress.'})">${I("comment", 16)}</button></div>`;
+    const dayOf = (c) => c.status === "ended" ? "Ended" : String(c.m || "").split(" · ")[0].replace(/\/\d+$/, "");
+    return h + `<div class="h-scroll hcx-rail">` + d.challenges.map((c, i) => {
+      const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
+      const ring = H.ring({ pct: c.status === "ended" ? 100 : c.p, size: 56, r: 25.5, stroke: 5,
+        track: `color-mix(in srgb, ${accent} 30%, transparent)`, prog: accent,
+        center: window.Icons.workout(c.i, 36) || `<span style="color:${accent}">${I("trophy", 22)}</span>` });
+      const badge = c.elim ? `<span class="hcx-elim">${I("target", 9)}ELIMINATION</span>` : "";
+      return `<div class="hcx" style="--ac:${accent}" onclick="location.href='challenge-detail.html'">
+        <div class="hcx-top">${ring}<button class="hcx-chat" onclick="event.stopPropagation();Buzzend.alert({icon:'comment',title:'${c.n.replace(/'/g, "\\'")} · Chat',message:'Open the challenge group chat to cheer members on and share your progress.'})" aria-label="Group chat">${I("comment", 18)}</button></div>
+        <div class="hcx-name">${c.n}</div>
+        <div class="hcx-meta"><span class="hcx-day">${dayOf(c)}</span>${badge}</div></div>`;
     }).join("") + `</div>`;
   }
 
@@ -739,7 +734,7 @@ window.HomePro = (function () {
   // Streak · Variant 3 (number hero). Status from real data: active / broken / inactive.
   const STAT = { active: { label: "Active", badge: "check", tint: "#16a34a" }, broken: { label: "Broken", badge: "x", tint: "#dc2626" }, inactive: { label: "Inactive", badge: "", tint: "#8a9099" } };
   function emblem(status, size) {
-    const s = STAT[status], b = Math.round(size * 0.3);
+    const s = STAT[status], b = 11;
     const crack = status === "broken" ? `<svg class="xs-crk" viewBox="0 0 24 24"><path d="M14 3 L10 11 L14 12 L8 21"/></svg>` : "";
     const badge = s.badge ? `<span class="xs-badge" style="--bc:${s.tint}">${I(s.badge, b)}</span>` : `<span class="xs-badge dash" style="--bc:${s.tint}"></span>`;
     return `<span class="xs-emb xs-${status}" style="width:${size}px;height:${size}px">${I("flame", Math.round(size * 0.52))}${crack}${badge}</span>`;
@@ -748,33 +743,43 @@ window.HomePro = (function () {
   function streakHero(state, d) {
     const s = d.workout.streak || 0, status = s > 0 ? "active" : (state === "new" ? "inactive" : "broken");
     return `<div class="xs xs3 xs3-${status}"><div class="xs3-num">${s}</div>
-      <div class="xs3-mid"><div class="xs3-lab">DAY STREAK</div>${bubble(status)}</div>${emblem(status, 40)}</div>`;
+      <div class="xs3-mid"><div class="xs3-lab">DAY STREAK</div>${bubble(status)}</div>${emblem(status, 48)}</div>`;
   }
 
-  // My Activity · Variant 1 (was Daily Goal): activities row (+ Add in header when non-empty) →
-  // divider → metrics. Steps-only goal with a completion ring on the Steps card. Share only when active.
+  /* My Activities — matched to the app (MyActivitySection.swift, Nov 2026):
+     · header "My Activities" + Share only (34 bordered square). Never a "+": starting a workout is the
+       dashed tile that ALWAYS ends the rail. Share shows only when there is something to share.
+     · rail (94-wide tiles, 9 apart): Steps (ring 36 · count · "of 6,000 ✎", the goal line edits the goal)
+       → today's workouts (art tile 34 · "120 reps" · name) → dashed "+ Start workout".
+     · full-bleed divider → Calories / Distance / Active tiles (value 16/900 · icon 15 + label 12/700). */
   function myActivity(state, d) {
-    const p = d.steps, sessions = d.sessions || [], has = !!p && sessions.length > 0;
-    const editBtn = `<button class="xa-ic" onclick="Buzzend.alert({icon:'target',title:'Daily steps goal',message:'Set your daily steps target.'})" title="Edit steps goal">${I("edit", 15)}</button>`;
+    const p = d.steps, sessions = d.sessions || [], has = !!p || sessions.length > 0;
+    const isNew = state === "new";
+    const goalEdit = `Buzzend.alert({icon:'target',title:'Daily steps goal',message:'Set your daily steps target.'})`;
+    const openStats = `location.href='profile.html'`;
+    const share = `<button class="xa-ic" onclick="Buzzend.alert({icon:'share',title:'Share your day',message:'Opens the Share your day sheet.'})" title="Share your day">${I("share", 15)}</button>`;
+    const head = (withShare) => `<div class="xa-h"><div class="xa-t">My Activities</div><div class="xa-acts">${withShare ? share : ""}</div></div>`;
     if (!has) {
-      return `<div class="xa xa1"><div class="xa-h"><div class="xa-t">My Activity</div><div class="xa-acts">${editBtn}</div></div>
-        <div class="xa-rail"><button class="xa-act xa-add" onclick="HomeData.startWorkout('Squats')"><span class="xa-addic">${I("plus", 20)}</span><span class="xa-addt">${state === "new" ? "Add activity" : "Start a workout"}</span></button></div>
-        <div class="xa-emptynote">${state === "new" ? "Track steps and workouts as you go." : "No workout logged yet today."}</div></div>`;
+      return `<div class="xa xa1">${head(false)}
+        <div class="xa-rail"><button class="xa-act xa-add xa-add0" onclick="HomeData.startWorkout('Squats')"><span class="xa-addic">${I("plus", 20)}</span><span class="xa-addt">${isNew ? "Add activity" : "Start a workout"}</span></button></div>
+        <div class="xa-emptynote">${isNew ? "Track steps and workouts as you go." : "No workout logged yet today."}</div></div>`;
     }
-    const done = p.pct >= 100;
-    const stepRing = H.ring({ pct: p.pct, size: 36, r: 14, stroke: 4, track: "var(--surface-alt)", prog: done ? "var(--success)" : "var(--primary)", center: `<span style="color:${done ? "var(--success)" : "var(--primary)"};display:grid;place-items:center">${I(done ? "check" : "footprints", 15)}</span>` });
-    const stepCard = `<div class="xa-act xa-actstep"><div class="xa-stepic">${stepRing}</div><div class="xa-actv">${p.value}</div><div class="xa-actn">Steps${done ? " · goal" : ""}</div></div>`;
-    const wCard = (s) => `<div class="xa-act"><span class="xa-actic">${W(s.i, 24)}</span><div class="xa-actv">${s.reps}<span> reps</span></div><div class="xa-actn">${s.n}</div></div>`;
-    const metrics = `<div class="xa-metrics">
-      <div class="xa-metric"><div class="xa-mv">${p.kcal}</div><div class="xa-ml">${I("flame", 12)} calories</div></div>
-      <div class="xa-metric"><div class="xa-mv">${p.distance}</div><div class="xa-ml">${I("pin", 12)} distance</div></div>
-      <div class="xa-metric"><div class="xa-mv">${p.active}</div><div class="xa-ml">${I("clock", 12)} active</div></div></div>`;
-    return `<div class="xa xa1">
-      <div class="xa-h"><div class="xa-t">My Activity</div><div class="xa-acts">
-        <button class="xa-ic add" onclick="HomeData.startWorkout('Squats')" title="Add activity">${I("plus", 16)}</button>${editBtn}
-        <button class="xa-ic" onclick="Buzzend.alert({icon:'share',title:'Share your activity',message:'Post your activity to the community feed.'})" title="Share">${I("share", 15)}</button></div></div>
-      <div class="xa-rail">${stepCard}${sessions.map(wCard).join("")}</div>
-      <div class="xa-div"></div>${metrics}</div>`;
+    const tiles = [];
+    if (p) {
+      const done = p.pct >= 100, col = done ? "var(--success)" : "var(--primary)";
+      const stepRing = H.ring({ pct: Math.min(100, p.pct), size: 36, r: 16, stroke: 4, track: "var(--surface-alt)", prog: col,
+        center: `<span style="color:${col};display:grid;place-items:center">${I(done ? "check" : "footprints-line", 15)}</span>` });
+      tiles.push(`<div class="xa-act xa-actstep">
+        <button class="xa-zone" onclick="${openStats}"><span class="xa-stepic">${stepRing}</span><span class="xa-actv">${p.value}</span></button>
+        <button class="xa-zone xa-goal" onclick="${goalEdit}" title="Edit step goal"><span>of ${p.goal}</span>${I("edit", 11)}</button></div>`);
+    }
+    sessions.forEach((x) => tiles.push(`<button class="xa-act" onclick="${openStats}"><span class="xa-actic">${W(x.i, 24)}</span>
+      <span class="xa-actv">${x.reps}<span> reps</span></span><span class="xa-actn">${x.n}</span></button>`));
+    tiles.push(`<button class="xa-act xa-add" onclick="HomeData.startWorkout('Squats')"><span class="xa-actic">${I("plus", 20)}</span>
+      <span class="xa-addv">${isNew ? "Add" : "Start"}</span><span class="xa-adds">${isNew ? "activity" : "workout"}</span></button>`);
+    const m = (v, ic, l) => `<div class="xa-metric"><div class="xa-mv">${v}</div><div class="xa-ml">${I(ic, 15)}${l}</div></div>`;
+    const metrics = p ? `<div class="xa-div"></div><div class="xa-metrics">${m(p.kcal, "flame", "Calories")}${m(p.distance, "map-pin", "Distance")}${m(p.active, "clock", "Active")}</div>` : "";
+    return `<div class="xa xa1">${head(true)}<div class="xa-rail">${tiles.join("")}</div>${metrics}</div>`;
   }
 
   return { goalSpotlight, aiBand, aiPulse, aiCtaBar, aiMomentum, streakCompact, setStreak, goalBanner, statTiles, momentumHero, statPills,

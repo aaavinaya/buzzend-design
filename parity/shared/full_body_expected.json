@@ -24,8 +24,8 @@
         {
           "type": "exercise",
           "ex": "highknee",
-          "reps": 20,
-          "sec": 35,
+          "reps": 25,
+          "sec": 45,
           "idx": 2,
           "total": 3,
           "round": 1,
@@ -40,8 +40,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 15,
-          "sec": 40,
+          "reps": 20,
+          "sec": 35,
           "idx": 3,
           "total": 3,
           "round": 1,
@@ -49,8 +49,8 @@
         }
       ],
       "totalExercises": 3,
-      "totalReps": 55,
-      "estSeconds": 155,
+      "totalReps": 65,
+      "estSeconds": 160,
       "estMinutes": 3
     },
     {
@@ -61,7 +61,7 @@
           "type": "exercise",
           "ex": "jumping",
           "reps": 30,
-          "sec": 40,
+          "sec": 45,
           "idx": 1,
           "total": 3,
           "round": 1,
@@ -77,7 +77,7 @@
           "type": "exercise",
           "ex": "highknee",
           "reps": 35,
-          "sec": 50,
+          "sec": 55,
           "idx": 2,
           "total": 3,
           "round": 1,
@@ -92,8 +92,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 20,
-          "sec": 45,
+          "reps": 35,
+          "sec": 60,
           "idx": 3,
           "total": 3,
           "round": 1,
@@ -101,8 +101,8 @@
         }
       ],
       "totalExercises": 3,
-      "totalReps": 85,
-      "estSeconds": 175,
+      "totalReps": 100,
+      "estSeconds": 200,
       "estMinutes": 3
     },
     {
@@ -113,7 +113,7 @@
           "type": "exercise",
           "ex": "jumping",
           "reps": 50,
-          "sec": 65,
+          "sec": 60,
           "idx": 1,
           "total": 3,
           "round": 1,
@@ -129,7 +129,7 @@
           "type": "exercise",
           "ex": "highknee",
           "reps": 55,
-          "sec": 65,
+          "sec": 80,
           "idx": 2,
           "total": 3,
           "round": 1,
@@ -144,7 +144,7 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 40,
+          "reps": 50,
           "sec": 80,
           "idx": 3,
           "total": 3,
@@ -153,8 +153,8 @@
         }
       ],
       "totalExercises": 3,
-      "totalReps": 145,
-      "estSeconds": 240,
+      "totalReps": 155,
+      "estSeconds": 250,
       "estMinutes": 4
     },
     {
@@ -196,8 +196,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 15,
-          "sec": 40,
+          "reps": 20,
+          "sec": 35,
           "idx": 3,
           "total": 4,
           "round": 1,
@@ -212,7 +212,7 @@
         {
           "type": "exercise",
           "ex": "pushup",
-          "reps": 10,
+          "reps": 15,
           "sec": 30,
           "idx": 4,
           "total": 4,
@@ -221,8 +221,8 @@
         }
       ],
       "totalExercises": 4,
-      "totalReps": 70,
-      "estSeconds": 220,
+      "totalReps": 80,
+      "estSeconds": 215,
       "estMinutes": 4
     },
     {
@@ -232,8 +232,8 @@
         {
           "type": "exercise",
           "ex": "jumping",
-          "reps": 40,
-          "sec": 55,
+          "reps": 30,
+          "sec": 45,
           "idx": 1,
           "total": 4,
           "round": 1,
@@ -248,7 +248,7 @@
         {
           "type": "exercise",
           "ex": "highknee",
-          "reps": 40,
+          "reps": 35,
           "sec": 55,
           "idx": 2,
           "total": 4,
@@ -264,8 +264,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 30,
-          "sec": 70,
+          "reps": 35,
+          "sec": 60,
           "idx": 3,
           "total": 4,
           "round": 1,
@@ -280,8 +280,8 @@
         {
           "type": "exercise",
           "ex": "pushup",
-          "reps": 15,
-          "sec": 45,
+          "reps": 20,
+          "sec": 35,
           "idx": 4,
           "total": 4,
           "round": 1,
@@ -289,9 +289,9 @@
         }
       ],
       "totalExercises": 4,
-      "totalReps": 125,
-      "estSeconds": 285,
-      "estMinutes": 5
+      "totalReps": 120,
+      "estSeconds": 255,
+      "estMinutes": 4
     },
     {
       "routine": "power",
@@ -301,7 +301,7 @@
           "type": "exercise",
           "ex": "jumping",
           "reps": 50,
-          "sec": 65,
+          "sec": 60,
           "idx": 1,
           "total": 4,
           "round": 1,
@@ -317,7 +317,7 @@
           "type": "exercise",
           "ex": "highknee",
           "reps": 55,
-          "sec": 65,
+          "sec": 80,
           "idx": 2,
           "total": 4,
           "round": 1,
@@ -332,7 +332,7 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 40,
+          "reps": 50,
           "sec": 80,
           "idx": 3,
           "total": 4,
@@ -348,8 +348,8 @@
         {
           "type": "exercise",
           "ex": "pushup",
-          "reps": 25,
-          "sec": 65,
+          "reps": 30,
+          "sec": 50,
           "idx": 4,
           "total": 4,
           "round": 1,
@@ -357,8 +357,8 @@
         }
       ],
       "totalExercises": 4,
-      "totalReps": 170,
-      "estSeconds": 320,
+      "totalReps": 185,
+      "estSeconds": 315,
       "estMinutes": 5
     },
     {
@@ -400,8 +400,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 15,
-          "sec": 40,
+          "reps": 20,
+          "sec": 35,
           "idx": 3,
           "total": 5,
           "round": 1,
@@ -416,7 +416,7 @@
         {
           "type": "exercise",
           "ex": "pushup",
-          "reps": 10,
+          "reps": 15,
           "sec": 30,
           "idx": 4,
           "total": 5,
@@ -433,7 +433,7 @@
           "type": "exercise",
           "ex": "burpee",
           "reps": 10,
-          "sec": 40,
+          "sec": 25,
           "idx": 5,
           "total": 5,
           "round": 1,
@@ -441,9 +441,9 @@
         }
       ],
       "totalExercises": 5,
-      "totalReps": 80,
-      "estSeconds": 285,
-      "estMinutes": 5
+      "totalReps": 90,
+      "estSeconds": 265,
+      "estMinutes": 4
     },
     {
       "routine": "total-body",
@@ -452,8 +452,8 @@
         {
           "type": "exercise",
           "ex": "jumping",
-          "reps": 40,
-          "sec": 55,
+          "reps": 30,
+          "sec": 45,
           "idx": 1,
           "total": 5,
           "round": 1,
@@ -468,7 +468,7 @@
         {
           "type": "exercise",
           "ex": "highknee",
-          "reps": 40,
+          "reps": 35,
           "sec": 55,
           "idx": 2,
           "total": 5,
@@ -484,8 +484,8 @@
         {
           "type": "exercise",
           "ex": "squat",
-          "reps": 30,
-          "sec": 70,
+          "reps": 35,
+          "sec": 60,
           "idx": 3,
           "total": 5,
           "round": 1,
@@ -501,7 +501,7 @@
           "type": "exercise",
           "ex": "pushup",
           "reps": 20,
-          "sec": 60,
+          "sec": 35,
           "idx": 4,
           "total": 5,
           "round": 1,
@@ -517,7 +517,7 @@
           "type": "exercise",
           "ex": "burpee",
           "reps": 15,
-          "sec": 55,
+          "sec": 35,
           "idx": 5,
           "total": 5,
           "round": 1,
@@ -525,9 +525,9 @@
         }
       ],
       "totalExercises": 5,
-      "totalReps": 145,
-      "estSeconds": 375,
-      "estMinutes": 6
+      "totalReps": 135,
+      "estSeconds": 310,
+      "estMinutes": 5
     },
     {
       "routine": "total-body",
@@ -536,8 +536,8 @@
         {
           "type": "exercise",
           "ex": "jumping",
-          "reps": 60,
-          "sec": 75,
+          "reps": 50,
+          "sec": 60,
           "idx": 1,
           "total": 5,
           "round": 1,
@@ -552,8 +552,8 @@
         {
           "type": "exercise",
           "ex": "highknee",
-          "reps": 60,
-          "sec": 70,
+          "reps": 55,
+          "sec": 80,
           "idx": 2,
           "total": 5,
           "round": 1,
@@ -569,7 +569,7 @@
           "type": "exercise",
           "ex": "squat",
           "reps": 50,
-          "sec": 100,
+          "sec": 80,
           "idx": 3,
           "total": 5,
           "round": 1,
@@ -585,7 +585,7 @@
           "type": "exercise",
           "ex": "pushup",
           "reps": 30,
-          "sec": 80,
+          "sec": 50,
           "idx": 4,
           "total": 5,
           "round": 1,
@@ -600,8 +600,8 @@
         {
           "type": "exercise",
           "ex": "burpee",
-          "reps": 25,
-          "sec": 85,
+          "reps": 20,
+          "sec": 40,
           "idx": 5,
           "total": 5,
           "round": 1,
@@ -609,9 +609,9 @@
         }
       ],
       "totalExercises": 5,
-      "totalReps": 225,
-      "estSeconds": 470,
-      "estMinutes": 8
+      "totalReps": 205,
+      "estSeconds": 370,
+      "estMinutes": 6
     }
   ],
   "scoring": [

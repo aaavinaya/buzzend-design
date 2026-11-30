@@ -1,0 +1,55 @@
+---
+feature: home-today
+platform: ios
+spec_version: 1
+last_updated: 2026-11-30
+---
+
+# Home "Today" section (Bento) — iOS conformance
+
+How this platform implements each SPEC requirement. One row per SPEC ID, same order.
+
+## Conformance
+
+> Status: `MATCH` (per spec) · `DIVERGE` (must have a decisions.md entry) ·
+> `TODO` (blocks the commit gate) · `NA` (explain). Keep the columns exactly as below.
+
+| ID | Status | Reference / Notes |
+|----|--------|-------------------|
+| TODAY-UI-01 | MATCH | `HomeView.swift`: AI CTA · `TopActivitiesSection` · `TodaySection` · `HomeSetupSection` · community; old three sections deleted |
+| TODAY-UI-02 | MATCH | `Sections/Today/TodaySection.swift` (header, grid, rails), `TodayGridTiles.swift`, `TodayWorkoutRail.swift`, `TodayChallengeRail.swift`; no outer card; Home gutter 18 (D15) |
+| TODAY-UI-03 | MATCH | Theme tokens + `TodayInk` light/dark inks; fonts `theme.fonts.choice.font(…relativeTo:)`; names `lineLimit(1)`. Not yet observed on device |
+| TODAY-UI-04 | MATCH | One `Button` per tile with `accessibilityLabel`; ✎ and chat are overlay buttons with `todayHitArea(44)`; See all 44 tall |
+| TODAY-KEEP-01 | MATCH | `TodayStreakTile` (TodayGridTiles): `StreakInfo.state`, `CrackShape`, ✓/✕/dash badge; tap → `showStreak` |
+| TODAY-KEEP-02 | MATCH | `HomeTodayStatus.showsStreakRisk` / `streakRiskText` (D14: last `week` cell not active) |
+| TODAY-KEEP-03 | MATCH | `TodaySection` header share button iff `snapshot.canShareDay`; action `shareDailyGoal` |
+| TODAY-KEEP-04 | MATCH | `TodayStepsTile`: `DailyGoal` steps / goal, bar, met → green; tap → `openProfile(uid, .day)`; ✎ → `stepGoalPresented` |
+| TODAY-KEEP-05 | MATCH | `TodayStepsOffTile`: `Steps are off` + Enable pill → settings URL (only the pill acts, D11) |
+| TODAY-KEEP-06 | MATCH | `TodayWorkoutRail`: `MyDay.routines` (→ `openedRun`), singles (→ Stats), Start / Add last |
+| TODAY-KEEP-07 | MATCH | `TodayStatsStrip`: `repsTotal`, `ActivityStats` kcal, `MeasurementSettings` distance, `activeLabel` |
+| TODAY-KEEP-08 | MATCH | `ChallengesRailViewModel` (moved unchanged); `onAppear` of last tile → `loadMoreIfNeeded`; `TodayChallengeLoadingTile` |
+| TODAY-KEEP-09 | MATCH | `TodayChallengeTile`: `TodayChallengeFigure` (single · Multi +N · Full Body target), name, `Day X` / `Upcoming`, `TodayEliminationMark`, tap → `onOpenChallenge`, chat → `ChallengeRoute` |
+| TODAY-KEEP-10 | MATCH | `TodayChallengeRail` header See all iff challenges non-empty → `showMyChallenges`; `TodayNoChallengesRow` Browse → `onBrowseChallenges` |
+| TODAY-RULE-01 | MATCH | Status only from `HomeChallenge.today` via `HomeTodayStatus.line` |
+| TODAY-RULE-02 | MATCH | `HomeTodayStatus.eliminationLine` / `leftText` (out → met → left; D7, D8) |
+| TODAY-RULE-03 | MATCH | `HomeTodayStatus.standardLine` (REPS / STEPS only, D9); never `showsCheck` |
+| TODAY-RULE-04 | MATCH | `HomeTodayStatus.startsText` (calendar days, `Calendar.current`) |
+| TODAY-RULE-05 | MATCH | `HomeTodayStatus.summary` / `todayHeaderSummary` |
+| TODAY-RULE-06 | MATCH | `HomeTodayStatus.showsStepsTile`; streak `wide` spans 4 |
+| TODAY-RULE-07 | MATCH | `HomeTodayStatus.showsStatsStrip`; reps item hidden at 0 |
+| TODAY-RULE-08 | MATCH | `HomeTodayStatus.emptyNote` (D10 order) under the lone Start tile |
+| TODAY-RULE-09 | MATCH | `ChallengeCardAccent.homeColor(at:)` |
+| TODAY-EDGE-01 | MATCH | `line` returns nil without `today`; status row reserved only when a tile has one |
+| TODAY-EDGE-02 | MATCH | nil for unknown unit / missing numbers / left ≤ 0 not met / Multi none open |
+| TODAY-API-01 | MATCH | `HomeEndpoints.swift` body `includeToday: true` for `.running` only; `HomeEndpointTests` |
+| TODAY-API-02 | MATCH | `ChallengeResponseDTO.today` (lenient decode) → `ChallengeTodayMapper` → `ChallengeToday` |
+| TODAY-COPY-01 | MATCH | `TodaySection` "Today"; `TodayChallengeRail` "My Challenges" + summary + "See all" |
+| TODAY-COPY-02 | MATCH | `HomeTodayStatus.leftText` / `workoutNoun(count:)` / `unitNoun` |
+| TODAY-COPY-03 | MATCH | `HomeTodayStatus.standardLine` |
+| TODAY-COPY-04 | MATCH | `HomeTodayStatus.emptyNote` |
+| TODAY-COPY-05 | MATCH | `HomeTodayStatus.grouped` (en_US) |
+| TODAY-COPY-06 | MATCH | `HomeTodayStatus.challengeAccessibilityLabel`, `runAccessibilityLabel`, `singleAccessibilityLabel`, `streakAccessibilityLabel`, `stepsAccessibilityLabel` |
+
+## Notes
+- Status lines need the backend's `includeToday` / `today` (today-bento-backend-prompt.md); until it ships every running tile shows `Day X` only (TODAY-EDGE-01).
+- Built and unit-tested; not yet checked on a device against the prototype (test-matrix.md).

@@ -76,7 +76,8 @@ const routines = FB.ROUTINES.map((rt) => ({
 }));
 
 const config = {
-  version: 1,
+  // 2 (2026-11-30): one reps plan for every routine, times = reps × sec/rep rounded up to 5 s.
+  version: 2,
   restColor: FB.REST_COLOR.toUpperCase(),
   levels: FB.LEVELS.map((l) => ({ id: l.id, name: l.n, description: l.d })),
   framings,

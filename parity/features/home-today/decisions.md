@@ -1,0 +1,20 @@
+# Home "Today" section: decisions
+
+| # | Date | Decision | Why |
+|---|------|----------|-----|
+| D1 | 2026-11-30 | Home order: … Top activities · **Today** · Get started · Community (the user's answer) | Today stays one block in the Streak card's old place; the setup checklist follows it |
+| D2 | 2026-11-30 | Upcoming copy adds `Starts today` for a challenge that starts later today (prompt lists only tomorrow / in N days) | Same three cases Android's Home mapper already uses; "Starts in 0 days" would be wrong |
+| D3 | 2026-11-30 | Decode the backend prompt's fuller `today` shape (`dayNo`, per-workout `unit`), all fields optional | The app prompt's sample is a subset; the backend prompt is what the server will send |
+| D4 | 2026-11-30 | Singular forms: `1 rep left`, `1 step left`, `1 run left`, `1 rep today`, `1 of 1 target met` | The prompt's examples are plural; singular avoids "1 reps" |
+| D5 | 2026-11-30 | Send `includeToday` now, before the backend ships | `ChallengeFilterRequest` is bound by Spring Boot's default ObjectMapper (unknown fields ignored); the response simply has no `today` until then |
+| D6 | 2026-11-30 | `Day X` keeps its existing rule; `today.dayNo` is decoded but unused | No behaviour change to an existing label in this step |
+| D7 | 2026-11-30 | A Multi workout with one left is singular: `1 sit-up left`, `1 jumping jack left`, `1 high knee left`, `1 step left` | Same reason as D4; the two builds first disagreed |
+| D8 | 2026-11-30 | Not met but nothing left (`done ≥ target`, `met` false) → no status line, never `0 reps left` | The block contradicts itself (TODAY-EDGE-02) |
+| D9 | 2026-11-30 | A Standard challenge in any unit but REPS / STEPS shows no line when `done > 0` (`Nothing yet today` at 0) | The backend sends REPS for Standard Full Body; RUNS there would be unexpected |
+| D10 | 2026-11-30 | Note priority: step tracking off → new user → none logged | The old sections' order on both apps; it says what to fix |
+| D11 | 2026-11-30 | Steps-off tile: only the Enable pill acts, not the whole tile | The prototype's `.t4-off` tile isn't tappable |
+| D12 | 2026-11-30 | Run tile hides the stars chip at 0 stars | `★ 0` reads as a rating of zero |
+| D13 | 2026-11-30 | ✎ is textSecondary, not the prototype's textTertiary | Keeps the 3:1 contrast Android's `StepGoalEditChipContrastTest` checks |
+| D14 | 2026-11-30 | Streak `… to keep it` pill: active, `hoursLeft` present, and today's `recentHistory` mark not COMPLETED (iOS: last cell of `week`; Android: `week[todayIndex]`); no mark → no pill | Same signal on both apps |
+| D15 | 2026-11-30 | Side margins stay Home's 18 (prototype 16); rails run edge to edge from 18 | Home's existing gutter on both apps |
+| D16 | 2026-11-30 | See all shows whenever the rail has challenges (Android's old rule also needed a full first page) | TODAY-KEEP-10 |

@@ -26,40 +26,55 @@ window.FullBody = (function () {
   ];
 
   /* reps = target per exercise · sec = pacing target (seconds for that set, used for the
-     "within pace" score and the soft time guide) · rest = seconds between sets · rounds = circuits. */
+     "within pace" score and the soft time guide) · rest = seconds between sets · rounds = circuits.
+
+     One plan for every routine (2026-11-30): each level gives every exercise the same reps in Trio, Quad and
+     Penta, and a pace in seconds per rep (spr). A set's time is reps × spr rounded UP to the next 5 seconds,
+     never down (the product is taken to the cent first, so float noise can't push an exact multiple of 5 up). */
+  const PLAN = {
+    beginner:     { rest: 25, rounds: 1,
+                    reps: { jumping: 20,   highknee: 25,   squat: 20,   pushup: 15,   burpee: 10 },
+                    spr:  { jumping: 1.50, highknee: 1.75, squat: 1.75, pushup: 1.75, burpee: 2.25 } },
+    intermediate: { rest: 20, rounds: 1,
+                    reps: { jumping: 30,   highknee: 35,   squat: 35,   pushup: 20,   burpee: 15 },
+                    spr:  { jumping: 1.35, highknee: 1.55, squat: 1.65, pushup: 1.65, burpee: 2.10 } },
+    expert:       { rest: 15, rounds: 1,
+                    reps: { jumping: 50,   highknee: 55,   squat: 50,   pushup: 30,   burpee: 20 },
+                    spr:  { jumping: 1.20, highknee: 1.40, squat: 1.55, pushup: 1.55, burpee: 1.95 } },
+  };
+  const setSeconds = (reps, spr) => Math.ceil(Math.round(reps * spr * 100) / 500) * 5;
+  /* A routine's three levels from the plan, for its own exercises only. */
+  function levelsFor(steps) {
+    const out = {};
+    for (const [id, p] of Object.entries(PLAN)) {
+      const reps = {}, sec = {};
+      for (const k of steps) { reps[k] = p.reps[k]; sec[k] = setSeconds(p.reps[k], p.spr[k]); }
+      out[id] = { reps, rest: p.rest, rounds: p.rounds, sec };
+    }
+    return out;
+  }
+
   const ROUTINES = [
     {
       id: "basics", icon: "fb-basics", name: "Trio", focus: "Beginner friendly", setup: "mixed",
       frame: "Front-on + side-on", grad: "linear-gradient(135deg,#F5A623,#C56DE2 55%,#166E7A)",
       desc: "Jumping jacks, high knees and squats — a simple full-body start.",
       steps: ["jumping", "highknee", "squat"],
-      levels: {
-        beginner:     { reps: { jumping: 20, highknee: 20, squat: 15 }, rest: 25, rounds: 1, sec: { jumping: 30, highknee: 35, squat: 40 } },
-        intermediate: { reps: { jumping: 30, highknee: 35, squat: 20 }, rest: 20, rounds: 1, sec: { jumping: 40, highknee: 50, squat: 45 } },
-        expert:       { reps: { jumping: 50, highknee: 55, squat: 40 }, rest: 15, rounds: 1, sec: { jumping: 65, highknee: 65, squat: 80 } },
-      },
+      levels: levelsFor(["jumping", "highknee", "squat"]),
     },
     {
       id: "power", icon: "fb-strength", name: "Quad", focus: "Strength + cardio", setup: "mixed",
       frame: "Front-on + side-on", grad: "linear-gradient(135deg,#166E7A,#C56DE2 55%,#F5A623)",
       desc: "Cardio to warm up, then squats and push-ups for strength.",
       steps: ["jumping", "highknee", "squat", "pushup"],
-      levels: {
-        beginner:     { reps: { jumping: 20, highknee: 25, squat: 15, pushup: 10 }, rest: 25, rounds: 1, sec: { jumping: 30, highknee: 45, squat: 40, pushup: 30 } },
-        intermediate: { reps: { jumping: 40, highknee: 40, squat: 30, pushup: 15 }, rest: 20, rounds: 1, sec: { jumping: 55, highknee: 55, squat: 70, pushup: 45 } },
-        expert:       { reps: { jumping: 50, highknee: 55, squat: 40, pushup: 25 }, rest: 15, rounds: 1, sec: { jumping: 65, highknee: 65, squat: 80, pushup: 65 } },
-      },
+      levels: levelsFor(["jumping", "highknee", "squat", "pushup"]),
     },
     {
       id: "total-body", icon: "fb-max", name: "Penta", focus: "All-out", setup: "mixed",
       frame: "Front-on + side-on", grad: "linear-gradient(135deg,#C56DE2,#2F80ED 55%,#166E7A)",
       desc: "Every move in one circuit — cardio, legs, push and a burpee finish.",
       steps: ["jumping", "highknee", "squat", "pushup", "burpee"],
-      levels: {
-        beginner:     { reps: { jumping: 20, highknee: 25, squat: 15, pushup: 10, burpee: 10 }, rest: 25, rounds: 1, sec: { jumping: 30, highknee: 45, squat: 40, pushup: 30, burpee: 40 } },
-        intermediate: { reps: { jumping: 40, highknee: 40, squat: 30, pushup: 20, burpee: 15 }, rest: 20, rounds: 1, sec: { jumping: 55, highknee: 55, squat: 70, pushup: 60, burpee: 55 } },
-        expert:       { reps: { jumping: 60, highknee: 60, squat: 50, pushup: 30, burpee: 25 }, rest: 15, rounds: 1, sec: { jumping: 75, highknee: 70, squat: 100, pushup: 80, burpee: 85 } },
-      },
+      levels: levelsFor(["jumping", "highknee", "squat", "pushup", "burpee"]),
     },
   ];
 

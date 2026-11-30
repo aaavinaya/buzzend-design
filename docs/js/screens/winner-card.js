@@ -436,5 +436,9 @@ window.WinnerCard = (function () {
     tab(p.get("tab") || (location.hash || "").slice(1) || "feed");
   }
 
-  return { start, tab, like, likers, open, profile, menu, audience, setAud, del, share, act, openWon, card, shareImg, won };
+  // trophyArt / sample / setViewer: reused by win-sharing.js (the sharing + linking designs)
+  const sample = (id) => BY[id];
+  const setViewer = (v) => { viewer = v; };
+  return { start, tab, like, likers, open, profile, menu, audience, setAud, del, share, act, openWon, card, shareImg, won,
+    trophyArt, sample, setViewer };
 })();

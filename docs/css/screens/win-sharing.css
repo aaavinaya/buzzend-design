@@ -1,0 +1,178 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════
+   Win sharing + linking — design samples (win-sharing.js). Builds on winner-card.css (tiers, the
+   Winner card, the share image, the Trophy case) and challenge-detail.css (the Winners card).
+   Sizes are pt (iOS) / dp (Android). Brand circles are 52; their glyph is white on the brand colour.
+   ══════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── a bottom-sheet preview ── */
+.wsh-sheet { background:var(--surface); border-radius:22px 22px 0 0; box-shadow:var(--shadow-sheet); padding:8px 0 18px; margin-bottom:16px; }
+.wsh-sheet > .bz-grip { width:38px; height:5px; border-radius:3px; background:var(--border); margin:0 auto 6px; }
+.wsh-live { text-align:left; margin:0 -20px; }                         /* the same content inside a live Buzzend.sheet */
+.wsh-sh-h { display:flex; align-items:center; padding:4px 16px 0; }
+.wsh-sh-h b { font:900 17px var(--font); color:var(--text-primary); }
+.wsh-sh-h .x { margin-left:auto; width:30px; height:30px; border-radius:50%; background:var(--surface-alt); color:var(--text-secondary); display:grid; place-items:center; }
+.wsh-img { width:150px; margin:12px auto 2px; }
+.wsh-img .ws { box-shadow:0 6px 18px rgba(0,0,0,.16); }
+.wsh-st { font:900 14px var(--font); color:var(--text-primary); padding:16px 16px 10px; }
+
+/* the app row: 64 wide items, 52 circles, label 11.5 / 700, two lines at most */
+.wsh-apps { display:flex; gap:4px; overflow-x:auto; padding:0 12px; scrollbar-width:none; }
+.wsh-apps::-webkit-scrollbar { display:none; }
+.wsh-app { flex:none; width:64px; border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.wsh-app .c { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; color:#fff; background-size:cover; background-position:center; }
+.wsh-app .c.plain { background:var(--surface-alt); color:var(--text-primary); }
+.wsh-app .c.edge { box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+.wsh-app .c.bz { background:var(--surface-alt); }
+.wsh-app .c .bz-ico { width:22px; height:22px; }
+.wsh-app .l { font:700 11.5px var(--font); color:var(--text-primary); line-height:1.2; text-align:center; max-width:64px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.wsh-app:active .c { transform:scale(.94); }
+
+.wsh-hint { display:flex; gap:7px; align-items:flex-start; margin:10px 16px 0; padding:9px 11px; border-radius:var(--r-md);
+  background:var(--surface-alt); font:700 11.5px var(--font); color:var(--text-secondary); line-height:1.45; text-align:left; }
+.wsh-hint .bz-ico { width:13px; height:13px; flex:none; margin-top:1px; color:var(--text-tertiary); }
+.wsh-hint b { color:var(--text-primary); font-weight:900; }
+
+/* "Add to LinkedIn profile" row */
+.wsh-lnrow { display:flex; align-items:center; gap:11px; width:calc(100% - 32px); margin:12px 16px 0; padding:10px 12px; border-radius:14px;
+  border:1px solid var(--border); background:var(--surface); text-align:left; cursor:pointer; color:var(--text-tertiary); }
+.wsh-lnrow .lg { width:36px; height:36px; border-radius:9px; background:#0A66C2; display:grid; place-items:center; flex:none; }
+.wsh-lnrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.wsh-lnrow .tx b { font:800 13.5px var(--font); color:var(--text-primary); }
+.wsh-lnrow .tx span { font:700 11.5px var(--font); color:var(--text-tertiary); margin-top:1px; }
+.wsh-lnrow > .bz-ico { width:16px; height:16px; flex:none; }
+
+.wsh-arrow { display:flex; align-items:center; justify-content:center; gap:6px; font:800 12px var(--font); color:var(--text-tertiary); margin:-6px 0 10px; }
+
+/* Option C — the centred popup with an icon grid */
+.wsh-pop { background:var(--surface); border-radius:24px; box-shadow:0 18px 40px rgba(0,0,0,.22); padding:14px 0 16px; margin-bottom:16px; }
+.wsh-pop .wsh-sh-h { padding-top:0; }
+.wsh-popimg { margin:12px 14px 4px; }
+.wsh-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px 0; padding:12px 6px 0; justify-items:center; }
+
+/* ═════════ Stories — a phone in the story editor ═════════ */
+.wsh-phone { width:250px; aspect-ratio:9/16; border-radius:30px; border:6px solid #101113; overflow:hidden; margin:0 auto 14px; box-shadow:0 14px 30px rgba(0,0,0,.25); background:#000; }
+.wsh-story { position:relative; width:100%; height:100%; color:#fff; overflow:hidden; }
+.wsh-story.a { background:linear-gradient(180deg, var(--t1), var(--t2)); }
+.wsh-story.b { background:#FFFDF7; }
+.wsh-story .bars { position:absolute; left:8px; right:8px; top:8px; height:2.5px; border-radius:2px; background:rgba(255,255,255,.45); }
+.wsh-story.b .bars { background:rgba(0,0,0,.18); }
+.wsh-story .bars i { display:block; width:35%; height:100%; border-radius:2px; background:#fff; }
+.wsh-story.b .bars i { background:#2A2A2A; }
+.wsh-story .tp { position:absolute; left:10px; right:10px; top:18px; display:flex; align-items:center; gap:7px; font:800 11px var(--font); }
+.wsh-story.b .tp { color:#2A2A2A; }
+.wsh-story .tp .av { width:24px; height:24px; border-radius:50%; background-size:cover; box-shadow:0 0 0 1.5px #fff; }
+.wsh-story .tp .tl { margin-left:auto; font:800 12px var(--font); opacity:.95; letter-spacing:1px; }
+.wsh-story .stk { position:absolute; left:50%; top:47%; width:70%; transform:translate(-50%,-50%) rotate(-3deg); }
+.wsh-story .stk .ws { box-shadow:0 14px 28px rgba(0,0,0,.28); }
+.wsh-story .hand { position:absolute; left:0; right:0; bottom:58px; display:flex; justify-content:center; align-items:center; gap:5px; font:800 10px var(--font); color:var(--ink); opacity:.75; }
+.wsh-story .hand .bz-ico { width:12px; height:12px; }
+.wsh-story .send { position:absolute; left:8px; right:8px; bottom:12px; display:flex; align-items:center; gap:6px; }
+.wsh-story .send span { font:800 10.5px var(--font); color:#111; background:#fff; border-radius:99px; padding:8px 10px; }
+.wsh-story .send .cf { background:rgba(255,255,255,.75); }
+.wsh-story .send .go { margin-left:auto; width:30px; height:30px; padding:0; display:grid; place-items:center; }
+.wsh-story .send .go .bz-ico { width:14px; height:14px; }
+.wsh-story.b .send span { background:#2A2A2A; color:#fff; } .wsh-story.b .send .cf { background:#6B6B6B; }
+.wsh-story .full { position:absolute; left:0; right:0; top:50px; bottom:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.wsh-story .full .kick { font:900 10px var(--font); letter-spacing:2px; color:#8F9190; }
+.wsh-story .full .img { width:84%; }
+.wsh-story .full .img .ws { box-shadow:none; border:1px solid #EFE8D6; }
+.wsh-story .full .cta { display:flex; align-items:center; gap:6px; font:700 10.5px var(--font); color:#2A2A2A; }
+.wsh-story .full .cta b { color:#008080; font-weight:900; }
+
+/* ═════════ LinkedIn — the prefilled form + the profile result (illustrations, neutral styling) ═════════ */
+.wsh-ln { background:#fff; color:#191919; border-radius:18px; box-shadow:var(--shadow-card); border:1px solid #e3e3e3; padding:0 0 12px; margin-bottom:16px; text-align:left; overflow:hidden; }
+.wsh-ln-top { display:flex; align-items:center; gap:12px; padding:13px 14px; border-bottom:1px solid #ececec; }
+.wsh-ln-top .x { color:#666; display:grid; } .wsh-ln-top .x .bz-ico { width:16px; height:16px; }
+.wsh-ln-top b { font:800 14px Inter, var(--font); flex:1; }
+.wsh-ln-top .sv { font:800 13px Inter, var(--font); color:#fff; background:#0A66C2; border-radius:99px; padding:6px 14px; }
+.wsh-ln-f { padding:10px 14px 0; }
+.wsh-ln-f label { display:block; font:600 11.5px Inter, var(--font); color:#666; margin-bottom:4px; }
+.wsh-ln-f .v { font:600 13.5px Inter, var(--font); color:#191919; border:1px solid #8c8c8c; border-radius:6px; padding:8px 10px; display:flex; align-items:center; gap:7px; min-height:20px; }
+.wsh-ln-f .v.empty { color:#9a9a9a; border-color:#c9c9c9; }
+.wsh-ln-f .v.link { color:#0A66C2; font-size:12px; word-break:break-all; }
+.wsh-ln-two { display:flex; } .wsh-ln-two .wsh-ln-f { flex:1; } .wsh-ln-two .wsh-ln-f + .wsh-ln-f { padding-left:0; }
+.wsh-ln-note { display:flex; gap:6px; align-items:flex-start; margin:12px 14px 0; font:600 11px Inter, var(--font); color:#666; line-height:1.4; }
+.wsh-ln-note .bz-ico { width:12px; height:12px; flex:none; margin-top:1px; }
+.wsh-lnres { background:#fff; color:#191919; border-radius:18px; border:1px solid #e3e3e3; box-shadow:var(--shadow-card); padding:14px 16px 16px; margin-bottom:16px; text-align:left; }
+.wsh-lnres .h { font:800 16px Inter, var(--font); margin-bottom:12px; }
+.wsh-lnres .row { display:flex; gap:12px; }
+.wsh-lnres .lg { flex:none; }
+.wsh-lnres .n { font:700 14px Inter, var(--font); line-height:1.3; }
+.wsh-lnres .o { font:500 13px Inter, var(--font); margin-top:2px; }
+.wsh-lnres .d { font:500 12.5px Inter, var(--font); color:#666; margin-top:2px; }
+.wsh-lnres .cred { display:inline-flex; align-items:center; gap:5px; margin-top:9px; font:700 12.5px Inter, var(--font); color:#404040; border:1px solid #666; border-radius:99px; padding:5px 12px; }
+.wsh-lnres .cred .bz-ico { width:12px; height:12px; }
+
+/* ═════════ Trophy case options ═════════ */
+.wsh-prof { position:relative; }
+.wsh-tile { position:relative; }
+.wsh-tbadge { position:absolute; top:7px; right:7px; width:26px; height:26px; border-radius:50%; background:var(--surface); border:1px solid var(--border);
+  color:var(--text-secondary); display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+.wsh-tbadge .bz-ico { width:13px; height:13px; }
+.wsh-prof .tc-row .wsh-tile:first-child { }
+.wsh-ctx { position:absolute; left:28px; top:226px; z-index:3; width:220px; background:var(--surface); border-radius:14px; box-shadow:0 16px 36px rgba(0,0,0,.28); overflow:hidden; border:1px solid var(--border); }
+.wsh-ctx .cap { display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-alt); font:800 12.5px var(--font); color:var(--text-primary); }
+.wsh-ctx .cap svg { flex:none; }
+.wsh-ctx button { display:flex; align-items:center; gap:10px; width:100%; border:0; border-top:1px solid var(--divider); background:none; padding:11px 12px;
+  font:700 13.5px var(--font); color:var(--text-primary); text-align:left; cursor:pointer; }
+.wsh-ctx button .bz-ico { width:17px; height:17px; color:var(--text-secondary); }
+.wsh-prof:has(.wsh-ctx) .tc-row .wsh-tile:first-child { box-shadow:0 0 0 2.5px var(--primary); }
+
+/* the Trophy sheet */
+.wsh-tsprev { padding-bottom:18px; }
+.wsh-ts { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:6px; }
+.wsh-ts .cup { width:88px; height:88px; border-radius:50%; display:grid; place-items:center;
+  background:radial-gradient(circle at 50% 38%, color-mix(in srgb,var(--tint) 55%,var(--surface)), var(--tint) 72%); }
+[data-theme="dark"] .wsh-ts .cup { background:radial-gradient(circle at 50% 38%, color-mix(in srgb,var(--tint) 22%,var(--surface)), color-mix(in srgb,var(--tint) 12%,var(--surface)) 72%); }
+.wsh-ts .cup svg { filter:drop-shadow(0 3px 3px rgba(0,0,0,.18)); }
+.wsh-ts .wc-rib { margin-top:12px; }
+.wsh-ts .t { font:900 18px var(--font); color:var(--text-primary); margin-top:10px; line-height:1.3; max-width:300px; }
+.wsh-ts .m { font:700 12.5px var(--font); color:var(--text-tertiary); margin-top:3px; }
+.wsh-ts .wy-st, .wsh-ts .wy-prize { width:100%; box-sizing:border-box; }
+.wsh-ts .wy-prize { justify-content:center; }
+.wsh-ts .acts { display:flex; flex-direction:column; gap:9px; width:100%; margin-top:16px; }
+.wsh-ts .acts .cd-primary { width:100%; flex:none; }
+.wsh-ts .two { display:flex; gap:9px; }
+.wsh-ts .two .cd-primary { flex:1; width:auto; font-size:13.5px; padding:0 8px; }
+.wsh-ts .two .cd-primary .bz-ico { width:16px; height:16px; }
+.wsh-textbtn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; background:none; color:var(--primary); font:800 13.5px var(--font); padding:6px; cursor:pointer; }
+.wsh-textbtn .bz-ico { width:14px; height:14px; }
+
+/* ═════════ links on the Winner post and the Winners card ═════════ */
+.wsh-tcchip { margin-left:auto; display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 11px; border-radius:99px; border:1px solid var(--border);
+  background:var(--surface); font:800 12px var(--font); color:var(--text-primary); cursor:pointer; }
+.wsh-tcchip .bz-ico { width:14px; height:14px; color:#DD992A; }
+.wsh-tcchip + .pa-react { margin-left:8px !important; }
+.wsh-tclink { display:flex; align-items:center; gap:8px; width:calc(100% - 28px); margin:9px 14px 0; padding:8px 10px; border-radius:12px; border:0;
+  background:var(--surface-alt); font:700 12.5px var(--font); color:var(--text-secondary); cursor:pointer; text-align:left; }
+.wsh-tclink b { color:var(--text-primary); font-weight:900; }
+.wsh-tclink > span:nth-child(2) { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wsh-tclink .cup { display:grid; flex:none; }
+.wsh-tclink > .bz-ico { width:14px; height:14px; color:var(--text-tertiary); flex:none; }
+
+.wsh-cdpanel { padding:2px 0 12px; }
+.wsh-wshare { width:100%; margin-top:12px; height:46px; font-size:14.5px; }
+.wsh-wpost { display:inline-flex; align-items:center; gap:5px; margin-top:10px; border:0; background:none; font:800 12.5px var(--font); color:var(--primary); cursor:pointer; padding:2px 4px; }
+.wsh-wpost .bz-ico { width:13px; height:13px; }
+.wsh-rupost { display:inline-flex; align-items:center; gap:4px; margin-top:4px; border:0; background:none; padding:0; font:800 11.5px var(--font); color:var(--primary); cursor:pointer; }
+.wsh-rupost .bz-ico { width:12px; height:12px; }
+
+/* ═════════ the link matrix ═════════ */
+.wsh-matrix { max-width:980px; margin:0 auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-card); overflow-x:auto; }
+.wsh-matrix table { width:100%; border-collapse:collapse; font:600 12.5px var(--font); color:var(--text-secondary); min-width:720px; }
+.wsh-matrix th { text-align:left; font:900 10.5px var(--font); letter-spacing:.4px; text-transform:uppercase; color:var(--text-tertiary); padding:10px 12px; border-bottom:1px solid var(--border); }
+.wsh-matrix td { padding:10px 12px; border-bottom:1px solid var(--divider); vertical-align:top; line-height:1.7; }
+.wsh-matrix tr:last-child td { border-bottom:0; }
+.wsh-matrix td:first-child { font:900 13px var(--font); color:var(--text-primary); white-space:nowrap; }
+.wsh-matrix td:first-child .bz-ico { width:14px; height:14px; color:var(--primary); vertical-align:-2px; margin-right:4px; }
+.wsh-ok { display:inline-flex; align-items:center; gap:4px; color:#1f8a4c; font-weight:800; }
+.wsh-ok .bz-ico { width:12px; height:12px; }
+[data-theme="dark"] .wsh-ok { color:#5fd393; }
+.wsh-new { color:#c25e00; font-weight:800; }
+[data-theme="dark"] .wsh-new { color:#ffa552; }
+.wsh-new i { font-style:normal; font:900 9.5px var(--font); letter-spacing:.3px; text-transform:uppercase; color:var(--text-tertiary); border:1px solid var(--border); border-radius:99px; padding:1px 6px; margin-left:3px; white-space:nowrap; display:inline-block; line-height:1.5; }
+.wsh-na { color:var(--text-tertiary); }
+.wsh-mv { font:700 11.5px var(--font); color:var(--text-tertiary); }
+
+.wsh-note { margin-bottom:16px; }

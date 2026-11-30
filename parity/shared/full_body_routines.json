@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "restColor": "#64748B",
   "levels": [
     {
@@ -91,42 +91,42 @@
         "beginner": {
           "reps": {
             "jumping": 20,
-            "highknee": 20,
-            "squat": 15
+            "highknee": 25,
+            "squat": 20
           },
           "rest": 25,
           "rounds": 1,
           "sec": {
             "jumping": 30,
-            "highknee": 35,
-            "squat": 40
+            "highknee": 45,
+            "squat": 35
           }
         },
         "intermediate": {
           "reps": {
             "jumping": 30,
             "highknee": 35,
-            "squat": 20
+            "squat": 35
           },
           "rest": 20,
           "rounds": 1,
           "sec": {
-            "jumping": 40,
-            "highknee": 50,
-            "squat": 45
+            "jumping": 45,
+            "highknee": 55,
+            "squat": 60
           }
         },
         "expert": {
           "reps": {
             "jumping": 50,
             "highknee": 55,
-            "squat": 40
+            "squat": 50
           },
           "rest": 15,
           "rounds": 1,
           "sec": {
-            "jumping": 65,
-            "highknee": 65,
+            "jumping": 60,
+            "highknee": 80,
             "squat": 80
           }
         }
@@ -168,48 +168,48 @@
           "reps": {
             "jumping": 20,
             "highknee": 25,
-            "squat": 15,
-            "pushup": 10
+            "squat": 20,
+            "pushup": 15
           },
           "rest": 25,
           "rounds": 1,
           "sec": {
             "jumping": 30,
             "highknee": 45,
-            "squat": 40,
+            "squat": 35,
             "pushup": 30
           }
         },
         "intermediate": {
           "reps": {
-            "jumping": 40,
-            "highknee": 40,
-            "squat": 30,
-            "pushup": 15
+            "jumping": 30,
+            "highknee": 35,
+            "squat": 35,
+            "pushup": 20
           },
           "rest": 20,
           "rounds": 1,
           "sec": {
-            "jumping": 55,
+            "jumping": 45,
             "highknee": 55,
-            "squat": 70,
-            "pushup": 45
+            "squat": 60,
+            "pushup": 35
           }
         },
         "expert": {
           "reps": {
             "jumping": 50,
             "highknee": 55,
-            "squat": 40,
-            "pushup": 25
+            "squat": 50,
+            "pushup": 30
           },
           "rest": 15,
           "rounds": 1,
           "sec": {
-            "jumping": 65,
-            "highknee": 65,
+            "jumping": 60,
+            "highknee": 80,
             "squat": 80,
-            "pushup": 65
+            "pushup": 50
           }
         }
       }
@@ -251,8 +251,8 @@
           "reps": {
             "jumping": 20,
             "highknee": 25,
-            "squat": 15,
-            "pushup": 10,
+            "squat": 20,
+            "pushup": 15,
             "burpee": 10
           },
           "rest": 25,
@@ -260,45 +260,45 @@
           "sec": {
             "jumping": 30,
             "highknee": 45,
-            "squat": 40,
+            "squat": 35,
             "pushup": 30,
-            "burpee": 40
+            "burpee": 25
           }
         },
         "intermediate": {
           "reps": {
-            "jumping": 40,
-            "highknee": 40,
-            "squat": 30,
+            "jumping": 30,
+            "highknee": 35,
+            "squat": 35,
             "pushup": 20,
             "burpee": 15
           },
           "rest": 20,
           "rounds": 1,
           "sec": {
-            "jumping": 55,
+            "jumping": 45,
             "highknee": 55,
-            "squat": 70,
-            "pushup": 60,
-            "burpee": 55
+            "squat": 60,
+            "pushup": 35,
+            "burpee": 35
           }
         },
         "expert": {
           "reps": {
-            "jumping": 60,
-            "highknee": 60,
+            "jumping": 50,
+            "highknee": 55,
             "squat": 50,
             "pushup": 30,
-            "burpee": 25
+            "burpee": 20
           },
           "rest": 15,
           "rounds": 1,
           "sec": {
-            "jumping": 75,
-            "highknee": 70,
-            "squat": 100,
-            "pushup": 80,
-            "burpee": 85
+            "jumping": 60,
+            "highknee": 80,
+            "squat": 80,
+            "pushup": 50,
+            "burpee": 40
           }
         }
       }
