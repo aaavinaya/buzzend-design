@@ -1,8 +1,8 @@
 ---
 feature: home-today
 title: Home "Today" section (Bento)
-version: 1.2
-last_updated: 2026-11-30
+version: 1.3
+last_updated: 2026-12-01
 owners: [ios, android]
 design_ref: docs/screens/home/today-section.html?only=D
 ---
@@ -23,10 +23,10 @@ Backend side: `Buzzend Design/today-bento-backend-prompt.md`.
 | ID | Requirement | Must-match |
 |----|-------------|------------|
 | TODAY-UI-01 | Home order: AI workout · Top activities · **Today** · Get started · Community; the old Streak, My Activities and My Challenges sections are gone | yes |
-| TODAY-UI-02 | No outer card: header row, 4-column grid, workout rail, My Challenges header + rail, each tile its own surface (sizes per the app prompt §Layout) | yes |
+| TODAY-UI-02 | One card round the whole section (MODIFIED v1.3, D24: surface, 1 border, Home's card shadow, radius 22, 12 inside): header row, 4-column grid, workout rail, the challenges line + rail; each tile its own surface with its border and no shadow; the rails scroll to the card's inner edges, clipped by it | yes |
 | TODAY-UI-03 | Light and dark, every palette; Dynamic Type / font scale up to XL never clips (rails grow, names truncate) | platform |
 | TODAY-UI-04 | Every tile is one button with a full accessibility label; tap targets ≥ 44 (✎ and chat use a larger hit area) | platform |
-| TODAY-KEEP-01 | Streak tile: the number, Active / Broken / Inactive (cracked flame + ✕ badge when broken, dash badge when inactive); the whole tile opens the streak page | yes |
+| TODAY-KEEP-01 | Streak tile: the number, Active / Broken / Inactive (red flame + ✕ badge when broken, no crack line, MODIFIED v1.3; dash badge when inactive); the whole tile opens the streak page | yes |
 | TODAY-KEEP-02 | Streak active with nothing logged today: an extra pill `{hoursLeft} left to keep it` from the streak's existing hours-left value | yes |
 | TODAY-KEEP-03 | Share your day: the header's share button, only when there's something to share (the existing rule, unchanged) | yes |
 | TODAY-KEEP-04 | Steps tile: steps vs the step goal with a bar; tap → own profile Stats on Day; ✎ opens the step goal picker; goal met → green check icon and green bar | yes |
@@ -38,9 +38,9 @@ Backend side: `Buzzend Design/today-bento-backend-prompt.md`.
 | TODAY-KEEP-10 | `See all` opens My Challenges (hidden when there are no challenges); no challenges → **No challenges yet** row + **Browse** (opens Discover) | yes |
 | TODAY-RULE-01 | Status line and ✓ come only from the backend's `today` block. Never computed or guessed in the app | yes |
 | TODAY-RULE-02 | Elimination status: out → `You're out`; met → `Done` + green ✓ corner; else what's left (see Details) | yes |
-| TODAY-RULE-03 | Standard status: today's own count, never a ✓ (see Details) | yes |
+| TODAY-RULE-03 | Standard status: today's own count; the green ✓ once there's at least 1 rep or step today (MODIFIED v1.3, see Details) | yes |
 | TODAY-RULE-04 | Upcoming status from the start date: `Starts today` · `Starts tomorrow` · `Starts in N days` | yes |
-| TODAY-RULE-05 | Header summary `{met} of {n} targets met` counts only loaded running challenges whose `today.hasTarget` is true and `out` isn't; none → no summary; new user → `Your day at a glance` | yes |
+| TODAY-RULE-05 | The line over the challenge rail (MODIFIED v1.3, D25 / D26; replaces `My Challenges` + `{met} of {n} targets met`): `{n} challenges left today` · ✓ `All challenges done today` · `{n} challenges starting soon` · none (see Details). The My Activities header's subtitle: `Your day at a glance` for a new user, otherwise none | yes |
 | TODAY-RULE-06 | Steps tile hidden for a new user with no steps while tracking is on; the Streak tile then spans all 4 columns | yes |
 | TODAY-RULE-07 | Stats strip hidden only when the Steps tile is hidden and there is no workout today (tracking off still shows it); the reps item is hidden at 0 | yes |
 | TODAY-RULE-08 | No workout today: the rail holds only the Start tile, with a note under it (see Copy) | yes |
@@ -49,9 +49,9 @@ Backend side: `Buzzend Design/today-bento-backend-prompt.md`.
 | TODAY-EDGE-02 | Inconsistent `today` (unknown unit, missing numbers, not met yet nothing left, Multi with no open workout yet not met): no status line rather than a guess | yes |
 | TODAY-API-01 | `POST /v1/challenge/filter-by`: the Home rail's running page (`filterChallengeStatus: ACTIVE`) adds `"includeToday": true`; the upcoming page and every other list never send it | yes |
 | TODAY-API-02 | Each running item may carry `today` (all fields optional): `dayNo`, `hasTarget`, `unit` (REPS / STEPS / RUNS), `target`, `done`, `met`, `out`, `workouts[]` (`workoutCode`, `unit`, `target`, `done`) | yes |
-| TODAY-COPY-01 | Header `Today`; My Challenges header `My Challenges` + the same summary + `See all` | yes |
+| TODAY-COPY-01 | Header `My Activities` (MODIFIED v1.3, was `Today`); over the challenge rail one line (TODAY-RULE-05, no `My Challenges` title) + `See all` | yes |
 | TODAY-COPY-02 | Left lines: `{n} reps left` / `1 rep left` · `{n} steps left` / `1 step left` · `{n} runs left` / `1 run left` · Multi one open: `{n} {workout, lower-case plural; singular at 1} left` (a steps pick: `{n} steps left`) · Multi more open: `{n} workouts left` | yes |
-| TODAY-COPY-03 | Standard lines: `{n} reps today` / `1 rep today` · `{n} steps today` / `1 step today` · `Nothing yet today` at 0 | yes |
+| TODAY-COPY-03 | Standard lines: `{n} reps today` / `1 rep today` · `{n} steps today` / `1 step today` · a Multi with only its steps pick done: `{n} steps today` (ADDED v1.3) · `Nothing yet today` at 0 | yes |
 | TODAY-COPY-04 | Notes under the Start tile: `No workout logged yet today.` · new user `Track steps and workouts as you go.` · tracking off `Step tracking is off, so today's steps can't be counted.` | yes |
 | TODAY-COPY-05 | Numbers grouped `1,200` (en-US grouping, as the rest of Home) | yes |
 | TODAY-COPY-06 | Accessibility labels, e.g. `Jumping Jack Battle, Elimination, day 3, 18 reps left` · `Squad Squats, day 9, 50 reps today` · `Burpee Survivor, Elimination, day 5, you're out` · `Trio, Medium, 60 reps, 4 stars` | yes |
@@ -73,18 +73,33 @@ In order:
      1). `target` missing, or `left ≤ 0` while not met (D8) → no line.
 
 ### TODAY-RULE-03 · Standard status (`today.hasTarget == false`)
-`done > 0` → `{done} {unit} today` in textSecondary, weight 700 (REPS → rep/reps, STEPS → step/steps). `done == 0` or
-missing → `Nothing yet today`. Never a ✓: a Standard challenge has no daily target.
+In order (MODIFIED v1.3, D21 / D22):
+1. `done > 0` → `{done} {unit} today` in textSecondary, weight 700 (REPS → rep/reps, STEPS → step/steps), and the green
+   ✓ in the tile's corner. Any other unit → no line and no ✓ (D9).
+2. `done` 0 or missing, but a steps pick in `workouts` (unit STEPS, or code `WLS`) has `done > 0` → `{steps} steps today`
+   (`1 step today`) and the ✓. The backend's `done` is the rep workouts' sum; a Multi's steps are never added in.
+3. Otherwise → `Nothing yet today`, no ✓. The `met` flag never adds a ✓ to a Standard challenge.
+
+The ✓ means "today counts": Elimination → today's target met; any other challenge (single, Multi or Full Body) → at
+least 1 rep or step today. No backend change: the `today` block already carries these counts.
 
 ### TODAY-RULE-04 · Upcoming
 Whole calendar days from today to the start date, in the phone's time zone: 0 → `Starts today`, 1 → `Starts tomorrow`,
 N → `Starts in N days`. textTertiary. The bottom row reads `Upcoming` instead of `Day X`.
 
-### TODAY-RULE-05 · Summary
-Over the challenges loaded on the rail so far: `n` = running items with `today.hasTarget == true` and `today.out != true`;
-`met` = those with `today.met == true`. `n > 0` → `{met} of {n} targets met` (`{met} of 1 target met` when `n == 1`).
-`n == 0` → the Today header shows `Your day at a glance` for a new user, otherwise nothing; the My Challenges header
-shows nothing.
+### TODAY-RULE-05 · The line over the challenge rail (MODIFIED v1.3)
+Over the challenges loaded on the rail so far. `counted` = running items (not upcoming) with a `today` block
+(`hasTarget` set) and `today.out != true`; `done` = counted items whose tile shows the ✓ (TODAY-RULE-02 / 03);
+`left = counted − done`. In order:
+1. `left > 0` → `{left} challenges left today` (`1 challenge left today`).
+2. `counted > 0`, `left == 0` → `All challenges done today` (`Challenge done for today` when `counted == 1`), in the done
+   green with a ✓ (14) before it.
+3. No running item at all, `u` upcoming → `{u} challenges starting soon` (`1 challenge starting soon`).
+4. Otherwise (no challenges, still loading, or running ones without a `today` block) → no line; `See all` stays.
+
+Look (D26, "a little less bold"): 13.5 / 700 textPrimary, the number 13.5 / 800 in primary; one line, truncates at the
+end; a heading for screen readers, read as the whole sentence. The My Activities header's subtitle is
+`Your day at a glance` for a new user and nothing otherwise (the old targets summary is gone).
 
 ### TODAY-API-01 / 02
 Request (running page only): the existing Home body plus `"includeToday": true`. Response item (optional):
@@ -115,7 +130,20 @@ These replace the matching numbers in the app prompt §Layout.
   every other challenge card. It replaces the target icon.
 - The status line (`Nothing yet today` etc.) is kept (TODAY-RULE-02 / 03 / 04). It was cut short at the old width.
 
+## Review 2 (2026-12-01, the user's review of the build; decisions D21–D23)
+- **Title (TODAY-COPY-01):** the section's header reads `My Activities`.
+- **✓ on every challenge (TODAY-RULE-03, D21 / D22):** see Details.
+- **Broken streak (TODAY-KEEP-01, D23):** the red flame and the ✕ badge, no crack line drawn over the flame.
+- **Card (TODAY-UI-02, D24; the user's pick B of the options page `docs/screens/home/today-section-options.html`):**
+  the whole section sits on one card: surface, 1 border, Home's card shadow, radius 22, 12 inside. The tiles in it
+  keep their 1 border and drop their shadow. The workout and challenge rails scroll to the card's inner edges (12) and
+  the card clips them. The loading skeleton sits on the same card.
+- **The line over the challenges (TODAY-RULE-05, D25 / D26; the user's pick 1, "2 challenges left today"):** see
+  Details. No `My Challenges` title, no targets summary in either header.
+
 ## Changelog
+- v1.3 (2026-12-01): review 2: `My Activities` title, ✓ on Standard challenges from 1 rep or step, no crack on a
+  broken flame, the section on one card, `{n} challenges left today` over the rail (D21–D26).
 - v1 (2026-11-30): initial spec from `today-bento-app-prompt.md`.
 - v1.2 (2026-11-30): the user's review: stats strip spread across the row, Start tile centred, bigger challenge
   tile, Full Body routine icon (D17–D20, "Layout changes v1.2").

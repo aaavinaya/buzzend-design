@@ -60,10 +60,10 @@ window.TodaySection = (function () {
     const s = STATES[cur];
     const ch = s.noChallenges ? [] : CH.map((c, k) => {
       const o = Object.assign({}, c, { acc: ACC[k % ACC.length] });
-      if (c.upcoming) return Object.assign(o, { ok: false, up: true, pct: 0 });
-      if (!c.elim) {                                   // Standard: no daily target → today's own count, never a check
-        const d = s.done[c.id] || 0;
-        return Object.assign(o, { std: true, ok: false, pct: 0, d,
+      if (c.upcoming) return Object.assign(o, { ok: false, ck: false, up: true, pct: 0 });
+      if (!c.elim) {                                   // Standard: no daily target → today's own count;
+        const d = s.done[c.id] || 0;                   // ✓ once there's at least 1 rep or step today (review 2, D22)
+        return Object.assign(o, { std: true, ok: false, ck: d > 0, pct: 0, d,
           todayTxt: d > 0 ? `${fmt(d)} ${c.unit === "min" ? "min" : c.unit === "steps" ? "steps" : "reps"} today` : "Nothing yet today" });
       }
       if (c.setup === "multi") {
@@ -71,11 +71,11 @@ window.TodaySection = (function () {
         const parts = c.multi.map(([k2, t]) => ({ k: k2, t, d: Math.min(d[k2] || 0, t) }));
         const tot = parts.reduce((a, p) => a + p.t, 0), got = parts.reduce((a, p) => a + p.d, 0);
         const open = parts.filter((p) => p.d < p.t);
-        return Object.assign(o, { parts, ok: !open.length, pct: got / tot,
+        return Object.assign(o, { parts, ok: !open.length, ck: !open.length, pct: got / tot,
           leftTxt: open.length === 1 ? `${open[0].t - open[0].d} ${EXL[open[0].k]} left` : `${open.length} workouts left` });
       }
       const d = Math.min(s.done[c.id] || 0, c.target), left = c.target - d;
-      return Object.assign(o, { d, left, ok: left <= 0, pct: d / c.target,
+      return Object.assign(o, { d, left, ok: left <= 0, ck: left <= 0, pct: d / c.target,
         leftTxt: c.unit === "min" ? `${left} min left` : c.unit === "run" ? `${left} run left` : `${fmt(left)} ${left === 1 ? "rep" : "reps"} left` });
     });
     const running = ch.filter((c) => !c.up), targeted = running.filter((c) => !c.std);
@@ -84,7 +84,7 @@ window.TodaySection = (function () {
     return Object.assign({}, s, { ch, running, reps,
       stepPct: st ? Math.min(1, st.v / st.goal) : 0, stepsOk: !!st && st.v >= st.goal,
       targeted, standard: running.filter((c) => c.std),
-      doneN: targeted.filter((c) => c.ok).length, pending: targeted.filter((c) => !c.ok), finished: targeted.filter((c) => c.ok),
+      doneN: targeted.filter((c) => c.ok).length, ckN: running.filter((c) => c.ck).length, pending: targeted.filter((c) => !c.ok), finished: targeted.filter((c) => c.ok),
       upcoming: ch.filter((c) => c.up),
       hasWorkouts: s.singles.length + s.runs.length > 0,
       hasData: !!st || s.singles.length + s.runs.length > 0,
@@ -111,8 +111,7 @@ window.TodaySection = (function () {
     + (m.streak.st === "active" && !m.streak.today ? `<span class="ts-stat risk">${I("clock", 11)}${m.streak.left} to keep it</span>` : "");
   function emblem(m, size) {
     const [, badge, cls] = STK[m.streak.st];
-    const crack = m.streak.st === "broken" ? `<svg class="ts-crk" viewBox="0 0 24 24"><path d="M14 3 L10 11 L14 12 L8 21"/></svg>` : "";
-    return `<span class="ts-emb ${cls}" style="width:${size}px;height:${size}px">${I("flame", Math.round(size * 0.52))}${crack}
+    return `<span class="ts-emb ${cls}" style="width:${size}px;height:${size}px">${I("flame", Math.round(size * 0.52))}
       <span class="ts-badge ${cls}">${badge ? I(badge, 10) : "<i></i>"}</span></span>`;
   }
   const streakTitle = (m) => m.streak.st === "active" ? `${m.streak.n}-day streak` : m.streak.st === "broken" ? "Streak broken" : "No streak yet";
@@ -138,7 +137,7 @@ window.TodaySection = (function () {
   // challenges: the glyph (single figure · Multi first figure + "+N" · Full Body target), status, chat, more, empty
   function glyph(c, size) {
     if (c.setup === "multi") return `<span class="ts-gl">${W(c.multi[0][0], size)}<span class="ts-plus" style="background:${c.acc}">+${c.multi.length - 1}</span></span>`;
-    if (c.setup === "fullbody") return `<span class="ts-gl" style="color:${c.acc}">${I("target", Math.round(size * 0.62))}</span>`;
+    if (c.setup === "fullbody") return `<span class="ts-gl" style="color:${c.acc}">${I("fb-basics", Math.round(size * 0.62))}</span>`;
     return W(c.i, size);
   }
   const statusTxt = (c) => c.up ? c.upcoming : c.std ? c.todayTxt : c.ok ? "Done" : c.leftTxt;
@@ -235,10 +234,57 @@ window.TodaySection = (function () {
         ${m.hasWorkouts || m.steps ? `<div class="ts-mets">${mets(m, true)}</div>` : `<div class="ts-note">${emptyNote(m)}</div>`}</div></div>`;
   }
 
-  /* ═════════ D · Bento — a grid of tiles instead of a card ═════════ */
-  function D(m) {
+  /* ═════════ D · Bento — a grid of tiles instead of a card ═════════
+     Review 2 (2026-12-01, home-today v1.3): the section is called "My Activities"; a challenge tile shows the ✓ when
+     today counts (Elimination: target met · any other: at least 1 rep or step); no crack on a broken flame.
+     `o.bg` = the section's background, `o.head` = the challenges header's wording (see D_BG / D_HEAD). */
+  const D_BG = {
+    none: ["No background", "As built: the tiles sit straight on Home's background."],
+    soft: ["Soft panel", "A quiet rounded panel (Home's background one step darker; one step lighter in dark). No border, no shadow: the white tiles stand out on it."],
+    card: ["Card", "A white card with a border and shadow like Home's other cards. The tiles inside lose their shadow so it doesn't double up."],
+    tint: ["Brand tint", "A rounded panel lightly tinted with the brand colour, with a thin tinted border. Ties in with the active streak tile."],
+  };
+  /* The line over the challenge rail is ONE sentence, no "Challenges" title (the user, 2026-12-01: "I don't want the
+     Challenges wording, e.g. 2 challenges left today"). Counted over the running challenges you're still in: done = the
+     ones with their ✓ today; upcoming and "You're out" ones aren't counted. */
+  const D_HEAD = {
+    old: ["My Challenges · 0 of 1 target met", "As built."],
+    left: ["2 challenges left today", "Your example: what's still open today. Turns green once every one has its ✓."],
+    of: ["3 of 5 challenges done today", "Progress first: what's done out of everything running today."],
+    keep: ["Keep going: 2 challenges to finish", "A nudge once you've started; plain before you have, a cheer when all are done."],
+    split: ["3 done · 2 to go today", "Shortest: both numbers in one line, without the word \u201cchallenges\u201d."],
+  };
+  const D_HEAD_CASES = [["Some done", 3, 5, 0], ["None done yet", 0, 5, 0], ["One left", 4, 5, 0], ["All done", 5, 5, 0],
+    ["Only one, done", 1, 1, 0], ["Only upcoming", 0, 0, 2]];
+  /* The sentence for `kind` with `done` of `n` running today and `up` upcoming: { t: html, ok }; null = no line
+     (no challenges at all: the "No challenges yet" row says it). Numbers are emphasised. */
+  function headCopy(kind, done, n, up) {
+    const e = (k) => `<em>${fmt(k)}</em>`, ch = (k) => (k === 1 ? "challenge" : "challenges");
+    if (!n) return up ? { t: `${e(up)} ${ch(up)} starting soon` } : null;
+    const left = n - done;
+    switch (kind) {
+      case "left": return left ? { t: `${e(left)} ${ch(left)} left today` }
+        : { t: n === 1 ? "Challenge done for today" : "All challenges done today", ok: true };
+      case "of": return left ? { t: `${e(done)} of ${n} ${ch(n)} done today` }
+        : { t: n === 1 ? "Challenge done for today" : `All ${n} challenges done today`, ok: true };
+      case "keep": return !left ? { t: "Great job! All done for today", ok: true }
+        : done ? { t: `Keep going: ${e(left)} ${ch(left)} to finish` } : { t: `${e(left)} ${ch(left)} to finish today` };
+      case "split": return !left ? { t: n === 1 ? "Done for today" : `All ${n} done today`, ok: true }
+        : done ? { t: `${e(done)} done · ${e(left)} to go today` } : { t: `${e(left)} to go today` };
+      default: return null;
+    }
+  }
+  const headHtml = (c) => (c ? `<b class="tso-s${c.ok ? " ok" : ""}">${c.ok ? I("check", 14) : ""}${c.t}</b>` : "");
+  function dChHead(m, head) {
+    const see = m.ch.length ? `<button class="ts-see" onclick="${go("seeall")}">See all</button>` : "";
+    if (head === "old") return chHead(m);
+    return `<div class="ts-chh">${headHtml(headCopy(head, m.ckN, m.running.length, m.upcoming.length))}${see}</div>`;
+  }
+  function D(m, o) {
+    // The user's picks of 2026-12-01 (home-today D24 / D25): the card, "2 challenges left today".
+    o = Object.assign({ bg: "card", head: "left" }, o);
     const ctile = (c) => `<div class="t4-c" style="--ac:${c.acc}" onclick="${openCh(c)}">
-      <span class="t4-ca">${glyph(c, 30)}</span>${c.ok ? `<span class="t4-cb">${check(20)}</span>` : ""}
+      <span class="t4-ca">${glyph(c, 34)}</span>${c.ck ? `<span class="t4-cb">${check(22)}</span>` : ""}
       <span class="t4-cn">${c.n}</span>
       <span class="ts-s ${statusCls(c)}">${statusTxt(c)}</span>
       <span class="t4-cd"><span class="t4-dy">${dayTxt(c)}${c.elim ? elim(true) : ""}</span>${chatBtn(c, "sm")}</span></div>`;
@@ -252,8 +298,9 @@ window.TodaySection = (function () {
       ? `<div class="t4-t t4-steps" onclick="${go("stats")}"><div class="t4-sh">${I(m.stepsOk ? "check" : "footprints-line", 15)}<span>Steps</span>${editBtn("t4-edit")}</div>
           <b>${fmt(m.steps.v)}<small> / ${fmt(m.steps.goal)}</small></b><div class="t4-bar"><i style="width:${Math.round(m.stepPct * 100)}%${m.stepsOk ? ";background:var(--ts-ok)" : ""}"></i></div></div>`
       : m.stepsOff ? `<div class="t4-t t4-steps t4-off"><div class="t4-sh">${I("footprints-line", 15)}<span>Steps are off</span></div>${enableSteps("sm")}</div>` : "";
-    return `<div class="t4">
-      <div class="t4-h"><b>Today</b><span>${m.targeted.length ? `${m.doneN} of ${m.targeted.length} targets met` : m.isNew ? "Your day at a glance" : ""}</span>${shareBtn(m)}</div>
+    const headSub = o.head === "old" && m.targeted.length ? `${m.doneN} of ${m.targeted.length} targets met` : m.isNew ? "Your day at a glance" : "";
+    return `<div class="t4${o.bg !== "none" ? ` t4-bg t4-bg-${o.bg}` : ""}">
+      <div class="t4-h"><b>My Activities</b><span>${headSub}</span>${shareBtn(m)}</div>
       <div class="t4-grid">
         <button class="t4-t t4-streak ${STK[m.streak.st][2]}${!m.steps && !m.stepsOff ? " wide" : ""}" onclick="${go("streak")}"><span class="t4-fl">${emblem(m, 30)}</span><b>${m.streak.n}</b><span class="t4-l">day streak</span><span class="t4-pills">${stPill(m)}</span></button>
         ${steps}
@@ -262,7 +309,7 @@ window.TodaySection = (function () {
       <div class="t4-rail t4-wrail">${m.runs.map(runTile).join("")}${m.singles.map(wTile).join("")}
         <button class="t4-w t4-add" onclick="${go("start")}"><span class="t4-wi">${I("plus", 18)}</span><b>${m.isNew ? "Add" : "Start"}</b><span>${m.isNew ? "activity" : "workout"}</span></button></div>
       ${!m.hasWorkouts ? `<div class="ts-note t4-note">${emptyNote(m)}</div>` : ""}
-      <div class="t4-sec">${chHead(m)}</div>
+      <div class="t4-sec">${dChHead(m, o.head)}</div>
       ${m.ch.length ? `<div class="t4-rail">${m.ch.map(ctile).join("")}</div>` : noChallenges()}</div>`;
   }
 
@@ -402,9 +449,76 @@ window.TodaySection = (function () {
   }
   function setPal(p) { document.documentElement.setAttribute("data-palette", p); }
 
+  /* ═════════ Review 2 (2026-12-01): options for the Bento section ═════════
+     today-section-options.html. Applied in every option: the "My Activities" title, the ✓ rule for every challenge
+     and the plain broken flame. To pick: the section's background (one column each) and the challenges header's
+     wording (the switch). Each option sits between Top activities and Get started, as on Home. */
+  let optHead = "left";
+  const ASKS = [
+    ["1", "A background so the section stands apart from the rest of Home", "pick below"],
+    ["2", "“Today” → “My Activities”", "in every option"],
+    ["3", "No “My Challenges” / “0 of 1 target met”: one sentence instead, without a “Challenges” title", "pick below"],
+    ["4", "✓ on every challenge: Elimination when today's target is met; Standard, Multi or Full Body once there's at least 1 rep or step today", "in every option"],
+    ["5", "Broken streak: the flame without the white line", "in every option"],
+  ];
+  function inContext(html) {
+    const d = window.HomeData.DATA.full;
+    return `<div class="tso-ctx">${window.HomePro.topActivitiesV7("full", d)}</div><div class="tso-sec">${html}</div>
+      <div class="tso-ctx tso-after">${window.HomeData.checklist()}</div>`;
+  }
+  function renderOptions() {
+    const m = model();
+    const el = document.getElementById("tsGrid");
+    const cols = [["soft", "A", true], ["card", "B"], ["tint", "C"], ["none", "Now"]];
+    el.innerHTML = cols.map(([bg, tag, rec]) => {
+      const [name, desc] = D_BG[bg];
+      return `<div class="ts-col" data-k="${tag}"><div class="ts-colh"><span class="ts-tag">${tag}</span><b>${name}</b>${rec ? `<span class="ts-h">★ Recommended</span>` : ""}</div>
+        <p class="ts-desc">${desc}</p><div class="ts-frame">${inContext(D(m, { bg, head: optHead }))}</div></div>`;
+    }).join("");
+    document.getElementById("tsoHeads").innerHTML = Object.keys(D_HEAD).filter((k) => k !== "old").map((k, i) => {
+      const [name, desc] = D_HEAD[k];
+      const cases = D_HEAD_CASES.map(([label, done, n, up]) => `<li><span>${label}</span>${headHtml(headCopy(k, done, n, up))}</li>`).join("");
+      return `<div class="tso-head${k === optHead ? " on" : ""}" data-h="${k}" role="button" tabindex="0"><span class="ts-tag">${i + 1}</span>
+        <span class="tso-hb"><b>${name}${k === "left" ? " <em>✓ picked</em>" : ""}</b><span>${desc}</span></span>
+        <span class="tso-hp ts-frame">${dChHead(m, k)}</span>
+        <ul class="tso-cases">${cases}</ul></div>`;
+    }).join("");
+    window.Icons.init(document.querySelector(".ts-page"));
+  }
+  function bootOptions(el) {
+    el.innerHTML = `<div class="ts-page">
+      <div class="ts-top"><div class="ts-topin">
+        <div class="ts-row1"><a class="ts-back" href="today-section.html?only=D">${I("back", 18)}</a><h1>My Activities · review 2</h1>
+          <button class="theme-toggle ts-theme" onclick="toggleTheme()">🌙 Dark</button></div>
+        <p class="ts-lede">Two picks: the <b>line over the challenges</b> (1–4; tap one to see it in the sections below) and the <b>background</b> (columns A, B, C; “Now” is the build as it is).</p>
+        <div class="ts-ctrls">
+          <div><span class="lab">State</span><span class="ts-seg" id="tsState">${Object.keys(STATES).map((k) => `<button data-s="${k}" class="${k === cur ? "on" : ""}">${STATES[k].label}</button>`).join("")}</span></div>
+          <div><span class="lab">Colour</span><span class="ts-seg" id="tsPal"><button data-p="energyorange" class="on">Orange</button><button data-p="teal">Teal</button></span></div>
+        </div></div></div>
+      <div class="ts-wrap"><div class="ts-feat tso-asks"><div class="ts-feath">${I("check", 15)}<b>Your five changes</b></div>
+        <ol>${ASKS.map(([n, t, w]) => `<li><b>${n}</b><span>${t}</span><em class="${w === "pick below" ? "pick" : ""}">${w}</em></li>`).join("")}</ol></div>
+        <div class="tso-heads"><div class="tso-lab">The line over the challenges: pick one (each with its wording for every case)</div><div id="tsoHeads"></div></div></div>
+      <div class="ts-grid" id="tsGrid"></div></div>`;
+    const seg = (id, fn) => document.getElementById(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b)); fn(b);
+    });
+    seg("tsState", (b) => { cur = b.dataset.s; renderOptions(); });
+    seg("tsPal", (b) => { setPal(b.dataset.p); renderOptions(); });
+    document.getElementById("tsoHeads").addEventListener("click", (e) => {
+      const b = e.target.closest(".tso-head"); if (!b || e.target.closest(".ts-see")) return;
+      optHead = b.dataset.h; renderOptions();
+    });
+    const p = new URLSearchParams(location.search);
+    if (STATES[p.get("state")]) { cur = p.get("state"); document.querySelectorAll("#tsState button").forEach((x) => x.classList.toggle("on", x.dataset.s === cur)); }
+    if (D_HEAD[p.get("head")]) optHead = p.get("head");
+    setPal(p.get("pal") === "teal" ? "teal" : "energyorange");
+    renderOptions();
+  }
+
   const MSG = { streak: "Opens your streak page (restore a broken streak there)", stats: "Opens your profile Stats on today", goal: "Opens the daily step goal picker",
     run: "Opens this Full Body run's details", start: "Opens the AI workout picker", share: "Opens the Share your day sheet", chat: "Opens the challenge group chat",
     seeall: "Opens My Challenges", browse: "Opens Discover challenges", steps: "Asks for step tracking permission" };
   function act(what, name) { window.Buzzend.toast(what === "open" ? `Opens “${name}”` : MSG[what], 1800); }
-  return { boot, act };
+  return { boot, bootOptions, act };
 })();

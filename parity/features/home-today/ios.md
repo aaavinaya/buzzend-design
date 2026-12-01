@@ -1,7 +1,7 @@
 ---
 feature: home-today
 platform: ios
-spec_version: 1.2
+spec_version: 1.3
 last_updated: 2026-11-30
 ---
 
@@ -17,10 +17,10 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | ID | Status | Reference / Notes |
 |----|--------|-------------------|
 | TODAY-UI-01 | MATCH | `HomeView.swift`: AI CTA · `TopActivitiesSection` · `TodaySection` · `HomeSetupSection` · community; old three sections deleted |
-| TODAY-UI-02 | MATCH | `Sections/Today/TodaySection.swift` (header, grid, rails), `TodayGridTiles.swift`, `TodayWorkoutRail.swift`, `TodayChallengeRail.swift`; no outer card; Home gutter 18 (D15) |
+| TODAY-UI-02 | MATCH | `Sections/Today/TodaySection.swift` (header, grid, rails), `TodayGridTiles.swift`, `TodayWorkoutRail.swift`, `TodayChallengeRail.swift`; one card `todaySectionCard` (`TodayCard` 12 / 22, v1.3 D24), `todayTile` without shadow, rails bleed `TodayCard.padding`; Home gutter 18 (D15) |
 | TODAY-UI-03 | MATCH | Theme tokens + `TodayInk` light/dark inks; fonts `theme.fonts.choice.font(…relativeTo:)`; names `lineLimit(1)`. Not yet observed on device |
 | TODAY-UI-04 | MATCH | One `Button` per tile with `accessibilityLabel`; ✎ and chat are overlay buttons with `todayHitArea(44)`; See all 44 tall |
-| TODAY-KEEP-01 | MATCH | `TodayStreakTile` (TodayGridTiles): `StreakInfo.state`, `CrackShape`, ✓/✕/dash badge; tap → `showStreak` |
+| TODAY-KEEP-01 | MATCH | `TodayStreakTile` (TodayGridTiles): `StreakInfo.state`, red flame + ✓/✕/dash badge, no crack (v1.3, D23); tap → `showStreak` |
 | TODAY-KEEP-02 | MATCH | `HomeTodayStatus.showsStreakRisk` / `streakRiskText` (D14: last `week` cell not active) |
 | TODAY-KEEP-03 | MATCH | `TodaySection` header share button iff `snapshot.canShareDay`; action `shareDailyGoal` |
 | TODAY-KEEP-04 | MATCH | `TodayStepsTile`: `DailyGoal` steps / goal, bar, met → green; tap → `openProfile(uid, .day)`; ✎ → `stepGoalPresented` |
@@ -32,9 +32,9 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-KEEP-10 | MATCH | `TodayChallengeRail` header See all iff challenges non-empty → `showMyChallenges`; `TodayNoChallengesRow` Browse → `onBrowseChallenges` |
 | TODAY-RULE-01 | MATCH | Status only from `HomeChallenge.today` via `HomeTodayStatus.line` |
 | TODAY-RULE-02 | MATCH | `HomeTodayStatus.eliminationLine` / `leftText` (out → met → left; D7, D8) |
-| TODAY-RULE-03 | MATCH | `HomeTodayStatus.standardLine` (REPS / STEPS only, D9); never `showsCheck` |
+| TODAY-RULE-03 | MATCH | `HomeTodayStatus.standardLine` (REPS / STEPS only, D9); `showsCheck` from 1 rep or step, Multi steps pick via `stepsPicked` (v1.3, D21 / D22) |
 | TODAY-RULE-04 | MATCH | `HomeTodayStatus.startsText` (calendar days, `Calendar.current`) |
-| TODAY-RULE-05 | MATCH | `HomeTodayStatus.summary` / `todayHeaderSummary` |
+| TODAY-RULE-05 | MATCH | `HomeTodayStatus.challengesLine` → `TodayChallengesLine`, drawn by `TodayChallengesLineView` (13.5 / 700, number 800 primary; all done ✓ green); `headerSubtitle` (v1.3, D25 / D26) |
 | TODAY-RULE-06 | MATCH | `HomeTodayStatus.showsStepsTile`; streak `wide` spans 4 |
 | TODAY-RULE-07 | MATCH | `HomeTodayStatus.showsStatsStrip`; reps item hidden at 0 |
 | TODAY-RULE-08 | MATCH | `HomeTodayStatus.emptyNote` (D10 order) under the lone Start tile |
@@ -43,9 +43,9 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-EDGE-02 | MATCH | nil for unknown unit / missing numbers / left ≤ 0 not met / Multi none open |
 | TODAY-API-01 | MATCH | `HomeEndpoints.swift` body `includeToday: true` for `.running` only; `HomeEndpointTests` |
 | TODAY-API-02 | MATCH | `ChallengeResponseDTO.today` (lenient decode) → `ChallengeTodayMapper` → `ChallengeToday` |
-| TODAY-COPY-01 | MATCH | `TodaySection` "Today"; `TodayChallengeRail` "My Challenges" + summary + "See all" |
+| TODAY-COPY-01 | MATCH | `TodaySection` "My Activities" (v1.3); `TodayChallengeRail` the line + "See all", shown only with challenges (v1.3) |
 | TODAY-COPY-02 | MATCH | `HomeTodayStatus.leftText` / `workoutNoun(count:)` / `unitNoun` |
-| TODAY-COPY-03 | MATCH | `HomeTodayStatus.standardLine` |
+| TODAY-COPY-03 | MATCH | `HomeTodayStatus.standardLine` (+ `{n} steps today` for a Multi's steps pick, v1.3) |
 | TODAY-COPY-04 | MATCH | `HomeTodayStatus.emptyNote` |
 | TODAY-COPY-05 | MATCH | `HomeTodayStatus.grouped` (en_US) |
 | TODAY-COPY-06 | MATCH | `HomeTodayStatus.challengeAccessibilityLabel`, `runAccessibilityLabel`, `singleAccessibilityLabel`, `streakAccessibilityLabel`, `stepsAccessibilityLabel` |
