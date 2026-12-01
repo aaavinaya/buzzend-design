@@ -1,8 +1,8 @@
 ---
 feature: post-expiry
 title: Settings → "Posts expire after", and no app-side post expiry
-version: 1
-last_updated: 2026-11-30
+version: 2
+last_updated: 2026-12-01
 owners: [ios, android]
 design_ref: none (the prototype has no screen for it; same sheet shape as the Theme picker, decision PX-D1)
 ---
@@ -25,13 +25,15 @@ Source: `Buzzend Design/post-expiry-setting-app-prompt.md`. Backend contract: `j
 |----|-------------|------------|
 | POSTX-UI-01 | Settings → App, right after Units: row "Posts expire after" with the current value on the right | yes |
 | POSTX-UI-02 | Tapping the row opens a picker: "90 days", "6 months", "Never", the current one ticked, and a caption under the options | yes |
+| POSTX-UI-03 | ADDED v2. The note under the Posts grid shows only on the signed-in user's own profile, with their value: "Posts expire after 90 days" / "Posts expire after 6 months"; none for Never, none until read, none on someone else's profile | yes |
+| POSTX-UI-04 | ADDED v2. The composer's "My Profile" destination line follows the same value: "Post expires after 90 days" / "Post expires after 6 months"; none for Never or until read | yes |
 | POSTX-COPY-01 | Exact strings (below) | yes |
 | POSTX-API-01 | `GET /v1/settings/post-expiry` when Settings opens; `PATCH` to save (below) | yes |
 | POSTX-EDGE-01 | Unknown / missing value → `DAYS_90`. A 404 (older backend) hides the row. Any other read failure keeps the row with no value | yes |
 | POSTX-RULE-01 | Save is optimistic: the new value shows at once; a failed save puts the old value back with the generic error | yes |
 | POSTX-RULE-02 | After a successful save, the signed-in user's own profile Posts grid refreshes (the posts visibility signal / event) | yes |
 | POSTX-RULE-03 | No app-side post expiry: profile Posts grids (own and others') show exactly what the server sends; `expirationTime` never hides a post | yes |
-| POSTX-RULE-04 | The setting is only in Settings and only ever the signed-in user's own | yes |
+| POSTX-RULE-04 | MODIFIED v2. The setting is changed only in Settings and is only ever the signed-in user's own. POSTX-UI-03 / -04 display it read-only | yes |
 
 ## Details
 
@@ -49,6 +51,21 @@ Source: `Buzzend Design/post-expiry-setting-app-prompt.md`. Backend contract: `j
   **"How long your posts stay visible to everyone. Challenge posts count from the day the challenge ends. Activity
   cards always stay 90 days."**
 - Choosing an option saves it (POSTX-RULE-01) and closes the sheet. Choosing the current one only closes it.
+
+### POSTX-UI-03 / POSTX-UI-04 (ADDED v2, 2026-12-01)
+- **Why:** both lines were fixed at "90 days". After switching to 6 months, the profile still said
+  "Posts expire after 90 days" (the user's report).
+- **Own profile only:** the app can't know another user's setting (the backend only returns your own), so their
+  grids show no note. This replaces the earlier "under every grid, your own included" note (tester, 2026-11-17).
+- **Wording:**
+  - grid note: **"Posts expire after 90 days"** / **"Posts expire after 6 months"**;
+  - composer "My Profile" line: **"Post expires after 90 days"** / **"Post expires after 6 months"**.
+- **Hidden** for Never (the user's call), and until the value is read. Never show a guessed value.
+- **Source:** the same `GET /v1/settings/post-expiry`. A 404 (an older backend) reads as 90 days, that backend's
+  fixed rule. Any other failed read keeps the last value shown, or none.
+- **Refresh:** read when the own profile opens (the composer: on reaching its Post step), and read again after a
+  save in Settings. The trigger is the same signal as POSTX-RULE-02: iOS `FeedVisibilitySignal`, Android
+  `DomainEvent.PostExpiryChanged`.
 
 ### POSTX-API-01
 `GET /v1/settings/post-expiry` → `{ "postExpiry": "DAYS_90" }`. `DAYS_90` is the default, also for a user who never
@@ -84,7 +101,8 @@ Wire values are case-sensitive: `DAYS_90`, `DAYS_180`, `NEVER`.
 - The tag DTOs' `expirationTime` is dropped where nothing else reads it.
 
 ### POSTX-RULE-04
-- No setting on other users' profiles, the composer or anywhere else.
+- No control for the setting on other users' profiles, the composer or anywhere else. The own profile's grid note
+  and the composer line only display the signed-in user's value (POSTX-UI-03 / -04).
 - The apps never compute post or challenge visibility themselves.
 
 ## Out of scope / deferred
@@ -92,5 +110,9 @@ Wire values are case-sensitive: `DAYS_90`, `DAYS_180`, `NEVER`.
 - Explaining the 545-day feed scan floor (`feedScanFloor`) to the user.
 
 ## Changelog
+- v2 (2026-12-01):
+  - ADDED POSTX-UI-03 (own grid note follows the setting; hidden on others' profiles and for Never).
+  - ADDED POSTX-UI-04 (the composer line follows it).
+  - MODIFIED POSTX-RULE-04 (those two lines display the value).
 - v1 (2026-11-30): initial spec. Replaces my-challenges MYCH-RULE-09 ("Challenges expire after", withdrawn before
   production).

@@ -14,3 +14,6 @@ Run each case on BOTH iOS and Android against stage, and record pass or fail.
 | 8 | Own grid refreshes | Open own profile → Settings → change the value → close Settings | The Posts grid has already re-read (older posts appear or go) | POSTX-RULE-02 | | |
 | 9 | Author only | User B chooses Never | User A's 100-day-old post stays hidden for B | POSTX-RULE-04 | | |
 | 10 | Activity cards | A chooses Never | A's Activity card older than 90 days stays gone | POSTX-COPY-01 (server rule) | | |
+| 11 | Own grid note follows the setting | Own profile → Posts → bottom of the grid. Then Settings → 6 months → back to the profile. Then Never | "Posts expire after 90 days" → "Posts expire after 6 months" without reopening the profile → no note | POSTX-UI-03 | | |
+| 12 | No note on others | Open another user's profile → Posts → bottom of the grid | No "Posts expire after" note | POSTX-UI-03 | | |
+| 13 | Composer line | New post → Post step, with the setting on 90 days / 6 months / Never | "Post expires after 90 days" / "Post expires after 6 months" / no line under "My Profile" | POSTX-UI-04 | | |
