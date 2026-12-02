@@ -1,8 +1,8 @@
 ---
 feature: home-today
 title: Home "Today" section (Bento)
-version: 1.3
-last_updated: 2026-12-01
+version: 1.6
+last_updated: 2026-12-02
 owners: [ios, android]
 design_ref: docs/screens/home/today-section.html?only=D
 ---
@@ -23,83 +23,92 @@ Backend side: `Buzzend Design/today-bento-backend-prompt.md`.
 | ID | Requirement | Must-match |
 |----|-------------|------------|
 | TODAY-UI-01 | Home order: AI workout · Top activities · **Today** · Get started · Community; the old Streak, My Activities and My Challenges sections are gone | yes |
-| TODAY-UI-02 | One card round the whole section (MODIFIED v1.3, D24: surface, 1 border, Home's card shadow, radius 22, 12 inside): header row, 4-column grid, workout rail, the challenges line + rail; each tile its own surface with its border and no shadow; the rails scroll to the card's inner edges, clipped by it | yes |
+| TODAY-UI-02 | One card round the whole section (MODIFIED v1.3, D24: surface, 1 border, Home's card shadow, radius 22, 12 inside): header row, 4-column grid, workout rail, `See all` + the challenge rail; each tile its own surface with its border and no shadow; the rails scroll to the card's inner edges, clipped by it | yes |
 | TODAY-UI-03 | Light and dark, every palette; Dynamic Type / font scale up to XL never clips (rails grow, names truncate) | platform |
 | TODAY-UI-04 | Every tile is one button with a full accessibility label; tap targets ≥ 44 (✎ and chat use a larger hit area) | platform |
-| TODAY-KEEP-01 | Streak tile: the number, Active / Broken / Inactive (red flame + ✕ badge when broken, no crack line, MODIFIED v1.3; dash badge when inactive); the whole tile opens the streak page | yes |
+| TODAY-KEEP-01 | Streak tile: `{n} day streak` on one row (MODIFIED v1.4, D27), Active / Broken / Inactive (red flame + ✕ badge when broken, no crack line, MODIFIED v1.3; dash badge when inactive); the whole tile opens the streak page | yes |
 | TODAY-KEEP-02 | Streak active with nothing logged today: an extra pill `{hoursLeft} left to keep it` from the streak's existing hours-left value | yes |
 | TODAY-KEEP-03 | Share your day: the header's share button, only when there's something to share (the existing rule, unchanged) | yes |
-| TODAY-KEEP-04 | Steps tile: steps vs the step goal with a bar; tap → own profile Stats on Day; ✎ opens the step goal picker; goal met → green check icon and green bar | yes |
+| TODAY-KEEP-04 | Steps tile: steps vs the step goal with a bar (6 above it, none under it, MODIFIED v1.4, D27); tap → own profile Stats on Day; ✎ opens the step goal picker; goal met → green check icon and green bar | yes |
 | TODAY-KEEP-05 | Step permission off: the Steps tile reads `Steps are off` with an **Enable step tracking** pill (opens the existing enable flow) | yes |
 | TODAY-KEEP-06 | Workout rail: one tile per Full Body run (newest first, tap → that run's detail sheet), then one per single workout (tap → own Stats on Day), then Start workout (new user: Add activity), always last | yes |
-| TODAY-KEEP-07 | Stats strip: reps (runs + singles), kcal, distance in the user's unit, active time, from the existing data | yes |
+| TODAY-KEEP-07 | Stats row (MODIFIED v1.6, D34: no box): reps (runs + singles), kcal, distance in the user's unit, active time, from the existing data, as equal columns, each number over its icon and unit, thin lines between | yes |
 | TODAY-KEEP-08 | Challenge rail: running first, then upcoming, paged exactly as today (next page at the end, spinner tile while loading) | yes |
-| TODAY-KEEP-09 | Challenge tile: figure (single · Multi first figure + `+N` · Full Body the routine's own icon, MODIFIED v1.2), name, `Day X` (existing rule) or `Upcoming`, Elimination mark, tap → challenge, chat glyph → group chat | yes |
+| TODAY-KEEP-09 | Challenge tile: figure (single · Multi first figure + `+N` · Full Body the routine's own icon, MODIFIED v1.2) with today's status beside it (MODIFIED v1.5, TODAY-RULE-10), name, `Day X` (existing rule) or `Upcoming`, Elimination mark, tap → challenge, chat glyph → group chat | yes |
 | TODAY-KEEP-10 | `See all` opens My Challenges (hidden when there are no challenges); no challenges → **No challenges yet** row + **Browse** (opens Discover) | yes |
-| TODAY-RULE-01 | Status line and ✓ come only from the backend's `today` block. Never computed or guessed in the app | yes |
-| TODAY-RULE-02 | Elimination status: out → `You're out`; met → `Done` + green ✓ corner; else what's left (see Details) | yes |
-| TODAY-RULE-03 | Standard status: today's own count; the green ✓ once there's at least 1 rep or step today (MODIFIED v1.3, see Details) | yes |
-| TODAY-RULE-04 | Upcoming status from the start date: `Starts today` · `Starts tomorrow` · `Starts in N days` | yes |
-| TODAY-RULE-05 | The line over the challenge rail (MODIFIED v1.3, D25 / D26; replaces `My Challenges` + `{met} of {n} targets met`): `{n} challenges left today` · ✓ `All challenges done today` · `{n} challenges starting soon` · none (see Details). The My Activities header's subtitle: `Your day at a glance` for a new user, otherwise none | yes |
+| TODAY-RULE-01 | The tile's status (badge and word) comes only from the backend's `today` block (MODIFIED v1.5). Never computed or guessed in the app | yes |
+| TODAY-RULE-02 | Elimination status (MODIFIED v1.5, D31): out → red ✕ `Out`; met → green ✓ `Done`; else the grey ring and today's count, `Pending` at 0; never what's left (see Details) | yes |
+| TODAY-RULE-03 | Standard status (MODIFIED v1.5): at least 1 rep or step today → green ✓ and today's count (D21); else the grey ring and `Pending` (see Details) | yes |
+| TODAY-RULE-04 | Upcoming status (MODIFIED v1.5): the grey clock and, from the start date, `Today` · `Tomorrow` · `In N days` | yes |
+| TODAY-RULE-05 | No line over the challenge rail (MODIFIED v1.6, D33; was `{n} challenges left today` · `All challenges done today` · `{n} challenges starting soon`, D25): only `See all`, at the right. The My Activities header's subtitle: `Your day at a glance` for a new user, otherwise none | yes |
 | TODAY-RULE-06 | Steps tile hidden for a new user with no steps while tracking is on; the Streak tile then spans all 4 columns | yes |
 | TODAY-RULE-07 | Stats strip hidden only when the Steps tile is hidden and there is no workout today (tracking off still shows it); the reps item is hidden at 0 | yes |
-| TODAY-RULE-08 | No workout today: the rail holds only the Start tile, with a note under it (see Copy) | yes |
+| TODAY-RULE-08 | No workout today: no rail, the Start tile with its note beside it, in one row (MODIFIED v1.4, D28; see Copy) | yes |
 | TODAY-RULE-09 | Challenge tile colour by rail position: blue `#3B82F6` → purple `#8B5CF6` → green `#14BB4C` → amber `#F59E0B`, repeating | yes |
-| TODAY-EDGE-01 | No `today` block (older backend, or any upcoming item): tile shows `Day X` / `Upcoming` only, no status line, no ✓; the summary leaves the item out | yes |
-| TODAY-EDGE-02 | Inconsistent `today` (unknown unit, missing numbers, not met yet nothing left, Multi with no open workout yet not met): no status line rather than a guess | yes |
+| TODAY-RULE-10 | The tile's status sits in the figure's row (MODIFIED v1.5, D31; ADDED v1.4, D30): a badge (✓ / ring / ✕ / clock) over one short word, flush right; no status line under the name (see Details) | yes |
+| TODAY-EDGE-01 | No `today` block (older backend) on a running item (MODIFIED v1.5): the tile shows `Day X` only, no badge, no word; the summary leaves the item out. Upcoming items always show the clock | yes |
+| TODAY-EDGE-02 | A count it can't word (MODIFIED v1.5): Elimination → the ring with no word; Standard with a count in an unknown unit or RUNS → no status (D9). Never a guess | yes |
 | TODAY-API-01 | `POST /v1/challenge/filter-by`: the Home rail's running page (`filterChallengeStatus: ACTIVE`) adds `"includeToday": true`; the upcoming page and every other list never send it | yes |
 | TODAY-API-02 | Each running item may carry `today` (all fields optional): `dayNo`, `hasTarget`, `unit` (REPS / STEPS / RUNS), `target`, `done`, `met`, `out`, `workouts[]` (`workoutCode`, `unit`, `target`, `done`) | yes |
-| TODAY-COPY-01 | Header `My Activities` (MODIFIED v1.3, was `Today`); over the challenge rail one line (TODAY-RULE-05, no `My Challenges` title) + `See all` | yes |
-| TODAY-COPY-02 | Left lines: `{n} reps left` / `1 rep left` · `{n} steps left` / `1 step left` · `{n} runs left` / `1 run left` · Multi one open: `{n} {workout, lower-case plural; singular at 1} left` (a steps pick: `{n} steps left`) · Multi more open: `{n} workouts left` | yes |
-| TODAY-COPY-03 | Standard lines: `{n} reps today` / `1 rep today` · `{n} steps today` / `1 step today` · a Multi with only its steps pick done: `{n} steps today` (ADDED v1.3) · `Nothing yet today` at 0 | yes |
-| TODAY-COPY-04 | Notes under the Start tile: `No workout logged yet today.` · new user `Track steps and workouts as you go.` · tracking off `Step tracking is off, so today's steps can't be counted.` | yes |
+| TODAY-COPY-01 | Header `My Activities` (MODIFIED v1.3, was `Today`); over the challenge rail only `See all` (MODIFIED v1.6, D33), read as `See all challenges` | yes |
+| TODAY-COPY-02 | Elimination words (MODIFIED v1.5): `Done` · `Out` · today's count `{n} reps` / `1 rep` · `{n} steps` / `1 step` · `{n} runs` / `1 run` (a Multi: its combined reps; with none, its steps pick's steps) · `Pending` at 0. No `… left` copy | yes |
+| TODAY-COPY-03 | Standard words (MODIFIED v1.5): `{n} reps` / `1 rep` · `{n} steps` / `1 step` · a Multi with only its steps pick done: `{n} steps` · `Pending` at 0 | yes |
+| TODAY-COPY-04 | Notes beside the Start tile (MODIFIED v1.4): `No workout logged yet today.` · new user `Track steps and workouts as you go.` · tracking off `Step tracking is off, so today's steps can't be counted.` | yes |
 | TODAY-COPY-05 | Numbers grouped `1,200` (en-US grouping, as the rest of Home) | yes |
-| TODAY-COPY-06 | Accessibility labels, e.g. `Jumping Jack Battle, Elimination, day 3, 18 reps left` · `Squad Squats, day 9, 50 reps today` · `Burpee Survivor, Elimination, day 5, you're out` · `Trio, Medium, 60 reps, 4 stars` | yes |
+| TODAY-COPY-06 | Accessibility labels (MODIFIED v1.5), e.g. `Jumping Jack Battle, Elimination, day 3, 22 reps today, not done yet` · `Squad Squats, day 9, 50 reps today` · `Full Body Week, Elimination, day 4, done today` · `Morning Walk, day 12, nothing yet today` · `Burpee Survivor, Elimination, day 5, you're out` · `Push-up Power, upcoming, starts tomorrow` · `Trio, Medium, 60 reps, 4 stars` | yes |
 
 ## Details
 
+### TODAY-RULE-10 · The tile's status (MODIFIED v1.5, D31)
+In the figure's row, flush right: a badge (22) 15 from the tile's top and side, as far in as the chat glyph (D32: the
+tile's 10 padding plus the glyph's 5 inside its 26 frame; it was 10, the figure's inset), and one short word 3 under it, 11.5 (800 for `Done` / `Out`, 700 otherwise), one line. At least 12 between the figure and the
+word (it clears a Multi's `+N` chip); a long count shrinks (to 60 %) rather than run into the figure. The status line
+under the name is gone, so the tile is three rows: figure + status, name (2 above and below its line, D32 / D35), `Day X`. A tile without a status keeps the
+same box, empty, so every tile in the rail is one height at every text size.
+
+| Badge | When | Word | Word colour |
+|---|---|---|---|
+| green ✓ (`#16A34A`, dark `#22C55E`; white check 13) | today counts (RULE-02 / 03) | `Done` (Elimination) · today's count (Standard) | done green `#15803D` / `#4ADE80` · textSecondary |
+| grey ring (2, `#8A9099`) | running, not done today yet | today's count · `Pending` at 0 | textSecondary · textTertiary |
+| red ✕ (`#DC2626`, dark `#F87171`; white ✕ 13) | out (eliminated or withdrew) | `Out` | `#B91C1C` / `#FCA5A5` |
+| grey clock (`#8A9099`; white clock 13) | upcoming | `Today` · `Tomorrow` · `In N days` (none without a start date) | textTertiary |
+
 ### TODAY-RULE-02 · Elimination status (`today.hasTarget == true`)
-In order:
-1. `out == true` → `You're out` (textTertiary). No ✓.
-2. `met == true` → `Done` (green ink `#15803D`, dark `#4ADE80`) and the green ✓ (20) in the tile's corner.
-3. Otherwise what's left, amber (`#B45309`, dark `#FBBF24`):
-   - **Multi** (`workouts` not empty): open = workouts with `done < target`.
-     - one open → `{target − done} {name} left`, where name is that workout's lower-case name (`sit-ups`,
-       `push-ups`, `squats`, `jumping jacks`, …, the same names the "missed …" copy uses; singular at 1, `1 sit-up
-       left`, D7); a STEPS pick → `steps` / `step`;
-     - two or more open → `{count} workouts left`;
-     - none open → no status line (TODAY-EDGE-02).
-   - **Single / Full Body**: `left = target − done` in `unit`: REPS → reps, STEPS → steps, RUNS → runs (singular at
-     1). `target` missing, or `left ≤ 0` while not met (D8) → no line.
+In order (MODIFIED v1.5, D31; it read what's left):
+1. `out == true` → the red ✕, `Out`. Not counted by TODAY-RULE-05.
+2. `met == true` → the green ✓, `Done`.
+3. Otherwise the grey ring and what's done today, never what's left:
+   - `done > 0` → `{done} {unit}` (REPS → rep/reps, STEPS → step/steps, RUNS → run/runs; singular at 1). For a
+     Multi, `done` is the backend's combined reps of the rep workouts (`EliminationScorer`).
+   - `done` 0 or missing, but a steps pick in `workouts` (unit STEPS, or code `WLS`) has `done > 0` → `{steps} steps`.
+   - nothing → `Pending`.
+   - `done > 0` in an unknown unit → the ring with no word (TODAY-EDGE-02).
+
+   Full Body sends `done` = the counted run (0 / 1), so it reads `Pending` until it's met. A count that reaches the
+   target while `met` is false still shows the ring and the count: the server decides `met`.
 
 ### TODAY-RULE-03 · Standard status (`today.hasTarget == false`)
-In order (MODIFIED v1.3, D21 / D22):
-1. `done > 0` → `{done} {unit} today` in textSecondary, weight 700 (REPS → rep/reps, STEPS → step/steps), and the green
-   ✓ in the tile's corner. Any other unit → no line and no ✓ (D9).
-2. `done` 0 or missing, but a steps pick in `workouts` (unit STEPS, or code `WLS`) has `done > 0` → `{steps} steps today`
-   (`1 step today`) and the ✓. The backend's `done` is the rep workouts' sum; a Multi's steps are never added in.
-3. Otherwise → `Nothing yet today`, no ✓. The `met` flag never adds a ✓ to a Standard challenge.
+In order (MODIFIED v1.5; D21 / D22):
+1. `done > 0` → the green ✓ and `{done} {unit}` (REPS → rep/reps, STEPS → step/steps). Any other unit → no status (D9).
+2. `done` 0 or missing, but a steps pick in `workouts` (unit STEPS, or code `WLS`) has `done > 0` → the ✓ and
+   `{steps} steps`. The backend's `done` is the rep workouts' sum; a Multi's steps are never added in.
+3. Otherwise → the grey ring and `Pending`. The `met` flag never adds a ✓ to a Standard challenge.
 
 The ✓ means "today counts": Elimination → today's target met; any other challenge (single, Multi or Full Body) → at
-least 1 rep or step today. No backend change: the `today` block already carries these counts.
+least 1 rep or step today. A walking (steps) Standard challenge therefore gets its ✓ once the day's synced steps
+reach the server (the phone uploads them when Home loads, on pull to refresh and on return to the app on Home).
 
 ### TODAY-RULE-04 · Upcoming
-Whole calendar days from today to the start date, in the phone's time zone: 0 → `Starts today`, 1 → `Starts tomorrow`,
-N → `Starts in N days`. textTertiary. The bottom row reads `Upcoming` instead of `Day X`.
+Whole calendar days from today to the start date, in the phone's time zone: 0 → `Today`, 1 → `Tomorrow`, N → `In N
+days` (MODIFIED v1.5; it read `Starts …` under the name). Under the grey clock; the bottom row reads `Upcoming` instead
+of `Day X`.
 
-### TODAY-RULE-05 · The line over the challenge rail (MODIFIED v1.3)
-Over the challenges loaded on the rail so far. `counted` = running items (not upcoming) with a `today` block
-(`hasTarget` set) and `today.out != true`; `done` = counted items whose tile shows the ✓ (TODAY-RULE-02 / 03);
-`left = counted − done`. In order:
-1. `left > 0` → `{left} challenges left today` (`1 challenge left today`).
-2. `counted > 0`, `left == 0` → `All challenges done today` (`Challenge done for today` when `counted == 1`), in the done
-   green with a ✓ (14) before it.
-3. No running item at all, `u` upcoming → `{u} challenges starting soon` (`1 challenge starting soon`).
-4. Otherwise (no challenges, still loading, or running ones without a `today` block) → no line; `See all` stays.
-
-Look (D26, "a little less bold"): 13.5 / 700 textPrimary, the number 13.5 / 800 in primary; one line, truncates at the
-end; a heading for screen readers, read as the whole sentence. The My Activities header's subtitle is
-`Your day at a glance` for a new user and nothing otherwise (the old targets summary is gone).
+### TODAY-RULE-05 · Over the challenge rail (MODIFIED v1.6, D33)
+Only `See all` (12.5 / 800, primary), at the right, 8 above the rail; its screen-reader label is `See all challenges`.
+The line that sat at the left (`{n} challenges left today`, all done in green, `{n} challenges starting soon`; D25 / D26
+/ D29) is removed: each tile's badge says whether it's done, still to do, out or not started (TODAY-RULE-10). No
+challenges: no `See all`, the **No challenges yet** row says it (TODAY-KEEP-10). The My Activities header's subtitle is
+`Your day at a glance` for a new user and nothing otherwise.
 
 ### TODAY-API-01 / 02
 Request (running page only): the existing Home body plus `"includeToday": true`. Response item (optional):
@@ -117,7 +126,7 @@ safe; the response then has no `today` and TODAY-EDGE-01 applies.
 
 ## Layout changes v1.2 (2026-11-30, the user's review of the build; decisions D17–D20)
 These replace the matching numbers in the app prompt §Layout.
-- **Stats strip (D17):** when a row has room for at least 10 between items, its items spread evenly across the
+- **Stats strip (D17; replaced by the stats row, v1.6 D34):** when a row has room for at least 10 between items, its items spread evenly across the
   full width: equal gaps, the two edges included. A row without that room (wrapped at a large font size) packs its
   items 10 apart from the leading edge, as before.
 - **Start tile (D18):** the + tile, `Start` and `workout` are centred in the dashed tile, across and up-down.
@@ -141,7 +150,60 @@ These replace the matching numbers in the app prompt §Layout.
 - **The line over the challenges (TODAY-RULE-05, D25 / D26; the user's pick 1, "2 challenges left today"):** see
   Details. No `My Challenges` title, no targets summary in either header.
 
+## Review 3 (2026-12-01, the user's review of the build; decisions D27–D30)
+- **Streak tile (TODAY-KEEP-01, D27):** `1 day streak` on one row: the number 32 / 900, then `day streak` 11 / 700
+  textTertiary on its baseline, 4 apart, clear of the flame (36). A long streak shrinks the number (to 60 %) rather than
+  wrap or clip. The tile loses a row; the Steps tile drops its bar's bottom 4 (and 8 → 6 above it), so the two tiles
+  stay one height, about 78 instead of 92.
+- **No workout today (TODAY-RULE-08, D28):** the Start tile and its note in one row, the note to the right, centred on
+  the tile, 10 apart; no rail (nothing to scroll). A note taller than the tile at a large text size stretches the tile.
+- **The line over the challenges (TODAY-RULE-05, D29):** see Details: the words grey, one weight.
+- **Upcoming tile (TODAY-RULE-10, D30):** a grey clock badge (22, `#8A9099`, white clock 13, 7 in) where the ✓ goes.
+  A client read four tiles without a ✓ under `3 challenges left today`; the fourth hadn't started. The count was right
+  (an upcoming challenge is not left today); the clock makes the tile read as not started.
+- **Loading skeleton (fix, TODAY-UI-02):** its workout and challenge rows sit in the real rails' frame (from the card's
+  12 inset to its inner edge, cut there). iOS laid them out side by side, so three 136 challenge placeholders (424) were
+  wider than the card and pushed the whole loading Home wider than the screen, cut off on both sides. Android squeezed the
+  third placeholder into what was left.
+
+## Review 4 (2026-12-02, the user's review of the build; decision D31)
+- **The tile's status beside the figure (TODAY-RULE-02/03/04/10, D31):** see Details. The ✓ moved from the tile's corner
+  (7 in) into the figure's row (10 in, like the figure), with one word under it; the line under the name is gone, so
+  the tile is a row shorter (about 116 instead of 132; the loading placeholders match). Not done today: a grey ring and
+  today's count (`22 reps`), or `Pending`; never what's left. Eliminated: a red ✕ and `Out`. Upcoming: the grey clock
+  and `Today` / `Tomorrow` / `In N days`.
+
+## Review 5 (2026-12-02, the user's review of the build; decisions D32–D35)
+- **The badge as far in as the chat icon (TODAY-RULE-10, D32):** the badge and its word move 5 further in, top and
+  right: 15 from the tile's corner, the chat glyph's own distance (10 padding + 5 inside its frame). It was 10.
+- **The name (TODAY-KEEP-09, D32):** 1 more above and below its line (2 since D35).
+
+- **No line over the challenges (TODAY-RULE-05, D33):** `2 challenges left today` (and its other forms) is removed;
+  `See all` stays alone at the right (the user's pick). The loading skeleton shows a short block there.
+
+- **The stats row (TODAY-KEEP-07, D34; the user's pick B "Stat columns" of `docs/screens/home/today-stats-options.html`):**
+  the reps · kcal · distance · active row loses its bordered box ("too many lines in a small area"). It runs the
+  card's full width as equal columns: the number (15 / 900, textPrimary, shrinks to 60 % rather than clip) over a small
+  icon (11, primary) and unit (10.5 / 700, textTertiary), 2 apart; a 1-wide line in the border colour between
+  columns, 2 shorter than the row at each end. 12 below the streak and steps tiles. Distance splits into its number and
+  unit (`3.8km` → `3.8` over `km`); active time reads its value over `active`; reps `rep` at 1. One element for
+  screen readers: `282 reps, 200 kcal, 3.8 km, 55m active`. The loading skeleton shows four short number-over-unit
+  blocks. The even spread of D17 goes with the strip.
+
+- **One gap between the sections (TODAY-UI-02, D35):** tile edge to tile edge, the streak / steps tiles → the stats
+  row → the workout rail → `See all` are all 18 apart (the stats row sat 12 from both neighbours, the workout rail 18
+  from `See all`). The rails keep their own 2 / 4 insets inside that gap. The loading skeleton follows the same rhythm.
+- **The name (D35):** 2 above and below its line (was 1, D32). The tile is about 122 tall (the placeholders match).
+
 ## Changelog
+- v1.6 (2026-12-02): review 5: the status badge 15 in like the chat icon, 2 more above and below the name (D32 / D35);
+  no line over the challenge rail, `See all` alone (D33); the stats row as boxless stat columns (D34); one 18 gap
+  between the card's sections (D35).
+- v1.5 (2026-12-02): review 4: the tile's status (badge and word) beside the figure, done counts instead of `… left`,
+  `Pending`, a red ✕ `Out`, short start days under the clock; the status line under the name removed (D31).
+- v1.4 (2026-12-01): review 3: `1 day streak` on one row and a shorter Steps tile, the empty-day note beside the Start
+  tile, the challenges line's words grey at one weight, a grey clock on upcoming tiles, the loading skeleton's rails
+  inside the card (D27–D30).
 - v1.3 (2026-12-01): review 2: `My Activities` title, ✓ on Standard challenges from 1 rep or step, no crack on a
   broken flame, the section on one card, `{n} challenges left today` over the rail (D21–D26).
 - v1 (2026-11-30): initial spec from `today-bento-app-prompt.md`.

@@ -31,7 +31,7 @@ window.TodaySection = (function () {
     { id: "c3", n: "Morning Walk", setup: "single", i: "walk", day: 12, unit: "steps", what: "Standard · most steps wins" },
     { id: "c4", n: "Total Body Trio", setup: "multi", elim: true, multi: [["squat", 30], ["pushup", 20], ["situp", 20]], day: 6, what: "3 workouts" },
     { id: "c5", n: "Full Body Week", setup: "fullbody", elim: true, day: 4, target: 1, unit: "run", what: "Trio · Medium" },
-    { id: "c6", n: "Push-up Power", setup: "single", i: "pushup", upcoming: "Starts tomorrow", what: "80 push-ups" },
+    { id: "c6", n: "Push-up Power", setup: "single", i: "pushup", upcoming: "Starts tomorrow", soon: "Tomorrow", what: "80 push-ups" },
   ];
   const RUN = { name: "Trio", level: "Medium", reps: 60, stars: 4 };
   const STATES = {
@@ -46,7 +46,8 @@ window.TodaySection = (function () {
     nothing: { label: "Nothing yet today", streak: { n: 47, st: "active", today: false, left: "5h left" },
       steps: { v: 420, goal: 6000 }, singles: [], runs: [], kcal: 18, dist: "0.3 km", active: "4m", done: {} },
     broken: { label: "Streak broken", streak: { n: 0, st: "broken" },
-      steps: { v: 1200, goal: 6000 }, singles: [], runs: [], kcal: 48, dist: "0.9 km", active: "14m", done: {} },
+      steps: { v: 1200, goal: 6000 }, singles: [], runs: [], kcal: 48, dist: "0.9 km", active: "14m", done: {},
+      out: ["c1"] },                                   // knocked out of the Elimination: "Out" (D31)
     stepsoff: { label: "Step tracking off", streak: { n: 47, st: "active", today: true }, stepsOff: true,
       steps: null, singles: [["squat", 120], ["pushup", 80], ["jumping", 22]], runs: [RUN],
       kcal: 150, dist: "0 km", active: "41m",
@@ -61,6 +62,7 @@ window.TodaySection = (function () {
     const ch = s.noChallenges ? [] : CH.map((c, k) => {
       const o = Object.assign({}, c, { acc: ACC[k % ACC.length] });
       if (c.upcoming) return Object.assign(o, { ok: false, ck: false, up: true, pct: 0 });
+      if (c.elim && (s.out || []).includes(c.id)) return Object.assign(o, { out: true, ok: false, ck: false, pct: 0, leftTxt: "You're out" });
       if (!c.elim) {                                   // Standard: no daily target → today's own count;
         const d = s.done[c.id] || 0;                   // ✓ once there's at least 1 rep or step today (review 2, D22)
         return Object.assign(o, { std: true, ok: false, ck: d > 0, pct: 0, d,
@@ -71,7 +73,7 @@ window.TodaySection = (function () {
         const parts = c.multi.map(([k2, t]) => ({ k: k2, t, d: Math.min(d[k2] || 0, t) }));
         const tot = parts.reduce((a, p) => a + p.t, 0), got = parts.reduce((a, p) => a + p.d, 0);
         const open = parts.filter((p) => p.d < p.t);
-        return Object.assign(o, { parts, ok: !open.length, ck: !open.length, pct: got / tot,
+        return Object.assign(o, { parts, got, ok: !open.length, ck: !open.length, pct: got / tot,
           leftTxt: open.length === 1 ? `${open[0].t - open[0].d} ${EXL[open[0].k]} left` : `${open.length} workouts left` });
       }
       const d = Math.min(s.done[c.id] || 0, c.target), left = c.target - d;
@@ -81,7 +83,7 @@ window.TodaySection = (function () {
     const running = ch.filter((c) => !c.up), targeted = running.filter((c) => !c.std);
     const reps = s.singles.reduce((a, w) => a + w[1], 0) + s.runs.reduce((a, r) => a + r.reps, 0);
     const st = s.steps;
-    return Object.assign({}, s, { ch, running, reps,
+    return Object.assign({}, s, { ch, running, counted: running.filter((c) => !c.out), reps,
       stepPct: st ? Math.min(1, st.v / st.goal) : 0, stepsOk: !!st && st.v >= st.goal,
       targeted, standard: running.filter((c) => c.std),
       doneN: targeted.filter((c) => c.ok).length, ckN: running.filter((c) => c.ck).length, pending: targeted.filter((c) => !c.ok), finished: targeted.filter((c) => c.ok),
@@ -95,6 +97,8 @@ window.TodaySection = (function () {
   const go = (what) => `TodaySection.act('${what}')`;
   const tint = (c, a) => `color-mix(in srgb, ${c} ${a}%, transparent)`;
   const check = (s) => `<span class="ts-ck" style="width:${s}px;height:${s}px">${I("check", Math.round(s * 0.6))}</span>`;
+  // Not started yet (home-today D30): the check's twin in grey, a clock, where the ✓ goes.
+  const soon = (s) => `<span class="ts-soon" style="width:${s}px;height:${s}px">${I("clock", Math.round(s * 0.6))}</span>`;
   const elim = (short) => `<span class="ts-elim" title="Elimination">${I("target", 9)}${short ? "" : "ELIMINATION"}</span>`;
   function ring(pct, size, sw, color, track, center, cls) {
     const r = (size - sw) / 2, C = 2 * Math.PI * r, off = C * (1 - Math.max(0, Math.min(1, pct)));
@@ -278,16 +282,49 @@ window.TodaySection = (function () {
   function dChHead(m, head) {
     const see = m.ch.length ? `<button class="ts-see" onclick="${go("seeall")}">See all</button>` : "";
     if (head === "old") return chHead(m);
-    return `<div class="ts-chh">${headHtml(headCopy(head, m.ckN, m.running.length, m.upcoming.length))}${see}</div>`;
+    // No line, See all alone at the right (D33, the user's review of 2026-12-02: the line isn't needed now).
+    if (head === "none") return `<div class="ts-chh">${see}</div>`;
+    return `<div class="ts-chh">${headHtml(headCopy(head, m.ckN, m.counted.length, m.upcoming.length))}${see}</div>`;
+  }
+  /* The stats row under the streak and steps tiles (review 6, 2026-12-02: "too many lines in a small area"). Options:
+     now = a bordered tile (the build) · line = no box, one row with thin dividers · cols = no box, the number over a
+     small label, divided · band = no border, a soft filled band. The reps item hides at 0 (TODAY-RULE-07). */
+  const METS = {
+    line: ["Dividers", "No box. One row: icon, number and unit, with a thin line between them, spread across the card."],
+    cols: ["Stat columns", "No box. The number on top, a small label with its icon under it, thin lines between. Easiest to scan."],
+    band: ["Soft band", "No border. A softly filled band with the four stats spread across it; no lines at all."],
+    now: ["Before", "The build before review 6: a bordered tile, like the streak and steps tiles above it."],
+  };
+  function metsItems(m) {
+    const [dv, du] = String(m.dist).split(" ");
+    return [m.reps ? ["zap", fmt(m.reps), "reps"] : null, ["flame", fmt(m.kcal), "kcal"], ["map-pin", dv, du || "km"], ["clock", m.active, "active"]].filter(Boolean);
+  }
+  function metsRow(m, kind) {
+    const items = metsItems(m), sep = `<i class="t4-msep"></i>`;
+    if (kind === "line") return `<div class="t4-ml">${items.map(([ic, v, u]) => `<span>${I(ic, 12)}<b>${v}</b> ${u}</span>`).join(sep)}</div>`;
+    if (kind === "cols") return `<div class="t4-mc">${items.map(([ic, v, u]) => `<span><b>${v}</b><small>${I(ic, 11)}${u}</small></span>`).join(sep)}</div>`;
+    if (kind === "band") return `<div class="t4-mb">${items.map(([ic, v, u]) => `<span>${I(ic, 12)}<b>${v}</b> ${u}</span>`).join("")}</div>`;
+    return `<div class="t4-t t4-mets"><div class="ts-mets">${mets(m, true)}</div></div>`;
   }
   function D(m, o) {
     // The user's picks of 2026-12-01 (home-today D24 / D25): the card, "2 challenges left today".
-    o = Object.assign({ bg: "card", head: "left" }, o);
-    const ctile = (c) => `<div class="t4-c" style="--ac:${c.acc}" onclick="${openCh(c)}">
-      <span class="t4-ca">${glyph(c, 34)}</span>${c.ck ? `<span class="t4-cb">${check(22)}</span>` : ""}
+    o = Object.assign({ bg: "card", head: "none", mets: "cols" }, o);   // D34: the user picked B, stat columns
+    /* The tile's status sits in the figure's row (home-today D31, the user's review of 2026-12-02; it was a line under
+       the name, with the ✓ alone in the corner): a badge 10 from the top and the side like the figure, one short word
+       under it. ✓ "Done" (Elimination met) or ✓ + today's count (Standard, from 1 rep or step) · a grey ring + today's
+       count, or "Pending" at 0 (not done yet) · a red ✕ "Out" · a grey clock + when it starts. */
+    const unitW = (n, u) => `${fmt(n)} ${u === "steps" ? (n === 1 ? "step" : "steps") : u === "run" ? (n === 1 ? "run" : "runs") : n === 1 ? "rep" : "reps"}`;
+    const corner = (c) => {
+      if (c.up) return { b: soon(22), w: c.soon, cls: "up" };
+      if (c.out) return { b: `<span class="ts-out" style="width:22px;height:22px">${I("x", 13)}</span>`, w: "Out", cls: "out" };
+      if (c.ck) return { b: check(22), w: c.std ? unitW(c.d, c.unit) : "Done", cls: c.std ? "n" : "ok" };
+      const n = (c.setup === "multi" ? c.got : c.d) || 0;
+      return { b: `<span class="ts-open" style="width:22px;height:22px"></span>`, w: n > 0 ? unitW(n, c.unit) : "Pending", cls: n > 0 ? "n" : "pend" };
+    };
+    const ctile = (c) => { const k = corner(c); return `<div class="t4-c" style="--ac:${c.acc}" onclick="${openCh(c)}">
+      <span class="t4-ct"><span class="t4-ca">${glyph(c, 34)}</span><span class="t4-cb">${k.b}${k.w ? `<span class="t4-cw ${k.cls}">${k.w}</span>` : ""}</span></span>
       <span class="t4-cn">${c.n}</span>
-      <span class="ts-s ${statusCls(c)}">${statusTxt(c)}</span>
-      <span class="t4-cd"><span class="t4-dy">${dayTxt(c)}${c.elim ? elim(true) : ""}</span>${chatBtn(c, "sm")}</span></div>`;
+      <span class="t4-cd"><span class="t4-dy">${dayTxt(c)}${c.elim ? elim(true) : ""}</span>${chatBtn(c, "sm")}</span></div>`; };
     // A run reads on the same three rows as a workout tile (icon · value · small line), so every tile is the same
     // height and none leaves empty space at the bottom: "Trio · Med" on ONE row (level short and grey), then "60 reps ★4".
     const LV = { Easy: "Easy", Medium: "Med", Hard: "Hard" };
@@ -302,13 +339,16 @@ window.TodaySection = (function () {
     return `<div class="t4${o.bg !== "none" ? ` t4-bg t4-bg-${o.bg}` : ""}">
       <div class="t4-h"><b>My Activities</b><span>${headSub}</span>${shareBtn(m)}</div>
       <div class="t4-grid">
-        <button class="t4-t t4-streak ${STK[m.streak.st][2]}${!m.steps && !m.stepsOff ? " wide" : ""}" onclick="${go("streak")}"><span class="t4-fl">${emblem(m, 30)}</span><b>${m.streak.n}</b><span class="t4-l">day streak</span><span class="t4-pills">${stPill(m)}</span></button>
+        <button class="t4-t t4-streak ${STK[m.streak.st][2]}${!m.steps && !m.stepsOff ? " wide" : ""}" onclick="${go("streak")}"><span class="t4-fl">${emblem(m, 30)}</span><b>${m.streak.n}<small>day streak</small></b><span class="t4-pills">${stPill(m)}</span></button>
         ${steps}
-        ${m.hasData || m.stepsOff ? `<div class="t4-t t4-mets"><div class="ts-mets">${mets(m, true)}</div></div>` : ""}
+        ${m.hasData || m.stepsOff ? metsRow(m, o.mets) : ""}
       </div>
-      <div class="t4-rail t4-wrail">${m.runs.map(runTile).join("")}${m.singles.map(wTile).join("")}
-        <button class="t4-w t4-add" onclick="${go("start")}"><span class="t4-wi">${I("plus", 18)}</span><b>${m.isNew ? "Add" : "Start"}</b><span>${m.isNew ? "activity" : "workout"}</span></button></div>
-      ${!m.hasWorkouts ? `<div class="ts-note t4-note">${emptyNote(m)}</div>` : ""}
+      ${(() => {
+        const add = `<button class="t4-w t4-add" onclick="${go("start")}"><span class="t4-wi">${I("plus", 18)}</span><b>${m.isNew ? "Add" : "Start"}</b><span>${m.isNew ? "activity" : "workout"}</span></button>`;
+        // No workout today (D28): the Start tile with its note beside it, in one row; no rail to scroll.
+        return m.hasWorkouts ? `<div class="t4-rail t4-wrail">${m.runs.map(runTile).join("")}${m.singles.map(wTile).join("")}${add}</div>`
+          : `<div class="t4-wrow">${add}<div class="ts-note">${emptyNote(m)}</div></div>`;
+      })()}
       <div class="t4-sec">${dChHead(m, o.head)}</div>
       ${m.ch.length ? `<div class="t4-rail">${m.ch.map(ctile).join("")}</div>` : noChallenges()}</div>`;
   }
@@ -390,7 +430,7 @@ window.TodaySection = (function () {
     ["My Activities", ["Share your day (only when there's something to share)", "Steps vs goal · tap → your Stats", "Edit the step goal ✎", "Full Body runs: name · level · reps · ★ stars · tap → run details",
       "Each workout today: reps · tap → your Stats", "Start workout · Add activity for new users", "Calories · Distance · Active time", "Enable step tracking when steps are off", "Empty-day note"]],
     ["My Challenges", ["See all", "Workout figure · Multi “+N” · Full Body", "Name · Day X · Elimination badge", "Tap → challenge · group chat", "Running first, then upcoming", "More than fit → “N more” / scroll", "No challenges yet → Browse",
-      "NEW · Elimination: ✓ when today's target is met, else reps / minutes / workouts left", "NEW · Standard (no daily target): today's own count, e.g. “50 reps today”"]],
+      "NEW · Elimination: ✓ “Done” when today's target is met, else a grey ring and today's count (“Pending” at 0), a red ✕ “Out” once knocked out", "NEW · Standard (no daily target): ✓ and today's own count, e.g. “50 reps”, from 1 rep or step"]],
   ];
   function features() {
     return `<div class="ts-feat"><div class="ts-feath">${I("check", 15)}<b>Everything today's three sections do is in every design</b><span>Switch the state above to see each case.</span></div>
@@ -516,9 +556,43 @@ window.TodaySection = (function () {
     renderOptions();
   }
 
+  /* ═════════ Review 6 (2026-12-02): options for the stats row ═════════ today-stats-options.html */
+  function renderStatsOptions() {
+    const m = model();
+    document.getElementById("tsGrid").innerHTML = ["line", "cols", "band", "now"].map((k, i) => {
+      const [name, desc] = METS[k], tag = k === "now" ? "Now" : "ABC"[i];
+      return `<div class="ts-col" data-k="${tag}"><div class="ts-colh"><span class="ts-tag">${tag}</span><b>${name}</b>${k === "cols" ? `<span class="ts-h">✓ Picked</span>` : ""}</div>
+        <p class="ts-desc">${desc}</p><div class="ts-frame">${inContext(D(m, { mets: k }))}</div></div>`;
+    }).join("");
+    window.Icons.init(document.querySelector(".ts-page"));
+  }
+  function bootStatsOptions(el) {
+    const states = ["progress", "nothing", "stepsoff"];
+    el.innerHTML = `<div class="ts-page">
+      <div class="ts-top"><div class="ts-topin">
+        <div class="ts-row1"><a class="ts-back" href="today-section.html?only=D">${I("back", 18)}</a><h1>My Activities · the stats row</h1>
+          <button class="theme-toggle ts-theme" onclick="toggleTheme()">🌙 Dark</button></div>
+        <p class="ts-lede">Your note: “too many lines in a small area”. The row under the streak and steps tiles (reps · kcal · km · active) loses its bordered box in A, B and C. Pick one; “Now” is the build as it is.</p>
+        <div class="ts-ctrls">
+          <div><span class="lab">State</span><span class="ts-seg" id="tsState">${states.map((k) => `<button data-s="${k}" class="${k === cur ? "on" : ""}">${STATES[k].label}</button>`).join("")}</span></div>
+          <div><span class="lab">Colour</span><span class="ts-seg" id="tsPal"><button data-p="energyorange" class="on">Orange</button><button data-p="teal">Teal</button></span></div>
+        </div></div></div>
+      <div class="ts-grid" id="tsGrid"></div></div>`;
+    const seg = (id, fn) => document.getElementById(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b)); fn(b);
+    });
+    seg("tsState", (b) => { cur = b.dataset.s; renderStatsOptions(); });
+    seg("tsPal", (b) => { setPal(b.dataset.p); renderStatsOptions(); });
+    const q = new URLSearchParams(location.search);
+    if (states.includes(q.get("state"))) { cur = q.get("state"); document.querySelectorAll("#tsState button").forEach((x) => x.classList.toggle("on", x.dataset.s === cur)); }
+    setPal(q.get("pal") === "teal" ? "teal" : "energyorange");
+    renderStatsOptions();
+  }
+
   const MSG = { streak: "Opens your streak page (restore a broken streak there)", stats: "Opens your profile Stats on today", goal: "Opens the daily step goal picker",
     run: "Opens this Full Body run's details", start: "Opens the AI workout picker", share: "Opens the Share your day sheet", chat: "Opens the challenge group chat",
     seeall: "Opens My Challenges", browse: "Opens Discover challenges", steps: "Asks for step tracking permission" };
   function act(what, name) { window.Buzzend.toast(what === "open" ? `Opens “${name}”` : MSG[what], 1800); }
-  return { boot, bootOptions, act };
+  return { boot, bootOptions, bootStatsOptions, act };
 })();

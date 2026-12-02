@@ -56,6 +56,8 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .ts-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-card); position:relative; }
 .ts-ck { border-radius:50%; background:var(--ts-ok); color:#fff; display:inline-grid; place-items:center; flex:none; }
 .ts-ck svg { stroke-width:3.2; }
+.ts-soon { border-radius:50%; background:#8A9099; color:#fff; display:inline-grid; place-items:center; flex:none; }
+.ts-soon svg { stroke-width:2.6; }
 .ts-ring { position:relative; display:inline-block; flex:none; }
 .ts-ring svg { display:block; }
 .ts-rc { position:absolute; inset:0; display:grid; place-items:center; }
@@ -238,7 +240,9 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .t4-streak.ok { background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 14%,var(--surface)),var(--surface)); border-color:color-mix(in srgb,var(--primary) 28%,var(--border)); }
 .t4-fl { position:absolute; top:10px; right:10px; }
 .t4-streak.wide { grid-column:span 4; }
-.t4-streak b { font:900 32px var(--font); color:var(--primary); line-height:1; letter-spacing:-1.5px; }
+.t4-streak b { font:900 32px var(--font); color:var(--primary); line-height:1; letter-spacing:-1.5px; padding-right:36px; white-space:nowrap; }
+/* "1 day streak" on one row, on the number's baseline (D27) */
+.t4-streak b small { font:700 11px var(--font); color:var(--text-tertiary); letter-spacing:0; margin-left:4px; }
 .t4-streak.bad b, .t4-streak.off b { color:var(--text-tertiary); }
 .t4-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
 .t4-l { font:700 11px var(--font); color:var(--text-tertiary); }
@@ -248,8 +252,20 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .t4-steps b { font:900 22px var(--font); color:var(--text-primary); margin-top:6px; line-height:1; }
 .t4-steps b small { font:700 12px var(--font); color:var(--text-tertiary); letter-spacing:0; }
 .t4-mets { grid-column:span 4; padding:8px 10px; }
-.t4-wrail { margin-top:10px; }
-.t4-bar { width:100%; height:6px; border-radius:3px; background:var(--surface-alt); margin:8px 0 4px; overflow:hidden; }
+/* Stats row options (review 6): no box. A = one row with dividers, B = number over a label (picked, D34), C = a soft band. */
+.t4-ml, .t4-mc, .t4-mb { grid-column:span 4; display:flex; align-items:center; justify-content:space-evenly; font-family:var(--font); }
+.t4-ml { padding:4px 0 0; font:700 11.5px var(--font); color:var(--text-tertiary); }
+.t4-ml span, .t4-mb span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.t4-ml b, .t4-mb b { font-weight:900; color:var(--text-primary); }
+.t4-ml svg, .t4-mb svg, .t4-mc svg { color:var(--primary); }
+.t4-msep { width:1px; align-self:stretch; background:var(--border); margin:2px 0; flex:none; }
+.t4-mc { margin-top:10px; }   /* 18 under the tiles: the grid's 8 row gap + 10 (D35) */
+.t4-mc span { display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0; }
+.t4-mc b { font:900 15px var(--font); color:var(--text-primary); line-height:1.15; white-space:nowrap; }
+.t4-mc small { display:inline-flex; align-items:center; gap:3px; font:700 10.5px var(--font); color:var(--text-tertiary); white-space:nowrap; }
+.t4-mb { padding:8px 6px; border-radius:12px; background:var(--surface-alt); font:700 11.5px var(--font); color:var(--text-tertiary); }
+.t4-rail.t4-wrail { margin-top:16px; }   /* + the rail's 2 top inset = 18, one section gap (D35); beats .t4-rail's margin */
+.t4-bar { width:100%; height:6px; border-radius:3px; background:var(--surface-alt); margin:6px 0 0; overflow:hidden; }
 .t4-bar i { display:block; height:100%; border-radius:3px; background:var(--primary); }
 .t4-off { cursor:default; gap:6px; }
 .t4-m { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:9px 8px; }
@@ -262,6 +278,9 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .t4-rail { display:flex; gap:8px; overflow-x:auto; margin:8px -16px 0; padding:2px 16px 4px; scrollbar-width:none; }
 .t4-rail::-webkit-scrollbar { display:none; }
 .t4-note { margin:6px 2px 0; }
+/* no workout today (D28): the Start tile, its note beside it */
+.t4-wrow { display:flex; align-items:center; gap:10px; margin-top:16px; padding:2px 0 4px; }
+.t4-wrow .ts-note { margin:0; flex:1; min-width:0; }
 .t4-w { flex:none; width:70px; display:flex; flex-direction:column; align-items:flex-start; padding:8px 8px 7px; border-radius:14px; cursor:pointer; text-align:left;
   background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-card); font-family:var(--font); }
 .t4-wi { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:color-mix(in srgb,var(--primary) 11%,transparent); color:var(--primary); }
@@ -279,9 +298,18 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
   background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 12%,transparent),color-mix(in srgb,var(--ac) 4%,transparent));
   border:1.5px solid color-mix(in srgb,var(--ac) 25%,transparent); }
 .t4-ca { width:44px; height:44px; border-radius:13px; display:grid; place-items:center; background:var(--surface); }
-.t4-cb { position:absolute; top:7px; right:7px; display:grid; }
-.t4-cn { font:800 13.5px var(--font); color:var(--text-primary); margin-top:7px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.t4-c .ts-s { font-size:11.5px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+/* The status in the figure's row (D31): the badge top-right, its word under it, right-aligned. 5 further in than the
+   tile's padding (15 from the corner), as far in as the chat glyph sits in its frame (D32). 12 between the figure and
+   the word clears a Multi's +N chip. */
+.t4-ct { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; width:100%; }
+.t4-cb { display:flex; flex-direction:column; align-items:flex-end; gap:3px; min-width:0; padding:5px 5px 0 0; }
+.t4-cw { font:700 11.5px var(--font); white-space:nowrap; max-width:100%; color:var(--text-secondary); }
+.t4-cw.ok { color:var(--ts-okink); font-weight:800; } .t4-cw.out { color:var(--ts-badink); font-weight:800; }
+.t4-cw.pend, .t4-cw.up { color:var(--text-tertiary); }
+.ts-open { border-radius:50%; border:2px solid #8A9099; box-sizing:border-box; display:inline-block; flex:none; }
+.ts-out { border-radius:50%; background:var(--ts-bad); color:#fff; display:inline-grid; place-items:center; flex:none; }
+.ts-out svg { stroke-width:3; }
+.t4-cn { font:800 13.5px var(--font); color:var(--text-primary); margin-top:7px; padding:2px 0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* 2 above and below the line (D32 / D35) */
 .t4-dy { display:inline-flex; align-items:center; gap:4px; }
 .t4-cd { display:flex; align-items:center; justify-content:space-between; width:100%; font:700 11.5px var(--font); color:var(--text-tertiary); margin-top:1px; }
 
@@ -405,10 +433,10 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .tso-hb b em { font-style:normal; color:var(--primary); }
 .tso-hb > span { font:600 12px var(--font); color:var(--text-secondary); line-height:1.45; }
 .tso-hp.ts-frame { grid-column:1 / -1; padding:12px 14px; border-radius:12px; box-shadow:none; }
-/* the one-sentence line over the challenge rail (review 2, the user's pick: option 1, "a little less bold"): 13.5 / 700,
-   the number 800 in the brand colour; all done green with a ✓ */
-.ts-chh b.tso-s { display:inline-flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
-.ts-chh b.tso-s em, .tso-cases b.tso-s em { font-style:normal; font-weight:800; color:var(--primary); }
+/* the one-sentence line over the challenge rail (review 2, the user's pick: option 1, "a little less bold"; review 3, D29:
+   the words grey, one weight): 13.5 / 700, the number in the brand colour, the words text-secondary; all done green with a ✓ */
+.ts-chh b.tso-s { display:inline-flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; color:var(--text-secondary); }
+.ts-chh b.tso-s em, .tso-cases b.tso-s em { font-style:normal; font-weight:700; color:var(--primary); }
 .ts-chh b.tso-s.ok, .tso-cases b.tso-s.ok { color:var(--ts-okink); }
 .tso-cases { grid-column:1 / -1; list-style:none; margin:0; padding:0; display:grid; gap:4px; }
 .tso-cases li { display:flex; align-items:center; gap:10px; font:700 12px var(--font); color:var(--text-tertiary); }
