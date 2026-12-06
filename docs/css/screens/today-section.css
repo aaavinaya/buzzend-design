@@ -78,6 +78,9 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .ts-badge.ok { background:var(--ts-ok); } .ts-badge.bad { background:var(--ts-bad); } .ts-badge.off { background:#8A9099; }
 .ts-badge svg { stroke-width:3.4; }
 .ts-badge i { width:6px; height:2px; border-radius:2px; background:#fff; }
+/* Review 7: the streak at risk (active, nothing logged today) — an amber clock, or the hours left, on the flame. */
+.ts-badge.risk { background:#F59E0B; }
+.ts-badge.txt { width:auto; min-width:17px; padding:0 4px; right:-9px; border-radius:99px; font:900 9.5px/1 var(--font); letter-spacing:-.2px; }
 .ts-stat { display:inline-flex; align-items:center; gap:4px; font:800 11px var(--font); padding:3px 8px; border-radius:99px; white-space:nowrap; flex:none; }
 .ts-stat i { width:6px; height:6px; border-radius:50%; background:currentColor; }
 .ts-stat.ok { color:var(--ts-okink); background:color-mix(in srgb,var(--ts-ok) 14%,transparent); }
@@ -245,6 +248,7 @@ body.ts-body { display:block; padding:0; min-height:100vh; }
 .t4-streak b small { font:700 11px var(--font); color:var(--text-tertiary); letter-spacing:0; margin-left:4px; }
 .t4-streak.bad b, .t4-streak.off b { color:var(--text-tertiary); }
 .t4-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.t4-pills.one { flex-wrap:nowrap; }
 .t4-l { font:700 11px var(--font); color:var(--text-tertiary); }
 .t4-sh { display:flex; align-items:center; gap:5px; color:var(--primary); width:100%; }
 .t4-sh span { font:800 11px var(--font); color:var(--text-tertiary); }

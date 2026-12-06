@@ -113,10 +113,44 @@ window.TodaySection = (function () {
   const STK = { active: ["Active", "check", "ok"], broken: ["Broken", "x", "bad"], inactive: ["Inactive", "", "off"] };
   const stPill = (m) => `<span class="ts-stat ${STK[m.streak.st][2]}"><i></i>${STK[m.streak.st][0]}</span>`
     + (m.streak.st === "active" && !m.streak.today ? `<span class="ts-stat risk">${I("clock", 11)}${m.streak.left} to keep it</span>` : "");
-  function emblem(m, size) {
+  function emblem(m, size, badgeHtml) {
     const [, badge, cls] = STK[m.streak.st];
     return `<span class="ts-emb ${cls}" style="width:${size}px;height:${size}px">${I("flame", Math.round(size * 0.52))}
-      <span class="ts-badge ${cls}">${badge ? I(badge, 10) : "<i></i>"}</span></span>`;
+      ${badgeHtml || `<span class="ts-badge ${cls}">${badge ? I(badge, 10) : "<i></i>"}</span>`}</span>`;
+  }
+
+  /* Review 6 (2026-12-06, home-today D37 — the user picked A "One pill" + "Ends in 5h"): "5h left to keep it" is confusing, and as a second pill it wraps to a third row (the Steps
+     tile beside it grows with it). Options for an active streak with nothing logged today — none adds a row:
+     swap = ONE pill: amber "Work out today" in place of the green "Active" (the flame's ✓ turns into a clock) ·
+     pair = "Active" + a short "🕒 5h" side by side · badge = "Active" stays, the flame's corner shows "5h" in amber ·
+     now = the build. The server's `hoursLeft` reads "5h left" (whole hours to the end of the day, hidden under 1h). */
+  const STREAK_OPTS = {
+    swap: ["One pill", "One status at a time. Until today's workout is in, the green “Active” becomes an amber pill with a clock, and the flame's ✓ becomes a clock. Once you work out it goes back to “Active” and ✓."],
+    pair: ["Active + time", "“Active” stays. The time left shrinks to a short amber “🕒 5h” beside it, so both fit on one row."],
+    badge: ["Time on the flame", "“Active” stays and nothing is added under it. The ✓ on the flame becomes an amber “5h” until today's workout is in."],
+    now: ["Now", "The build: “5h left to keep it” as a second pill, which wraps to a third row."],
+  };
+  const STREAK_WORDS = {
+    today: ["Work out today", () => "Work out today"],
+    towork: ["5h to work out", (h) => `${h} to work out`],
+    ends: ["Ends in 5h", (h) => `Ends in ${h}`],
+  };
+  const atRisk = (m) => m.streak.st === "active" && !m.streak.today;
+  const hrs = (m) => String(m.streak.left || "").replace(/\s*left$/i, "");
+  function streakTile(m, o) {
+    const v = (o && o.streak) || "now", risk = atRisk(m);
+    const active = `<span class="ts-stat ok"><i></i>Active</span>`;
+    let pills = stPill(m), badge = null;
+    if (risk && v === "swap") {
+      pills = `<span class="ts-stat risk">${I("clock", 11)}${STREAK_WORDS[(o && o.word) || "today"][1](hrs(m))}</span>`;
+      badge = `<span class="ts-badge risk">${I("clock", 10)}</span>`;
+    } else if (risk && v === "pair") {
+      pills = `${active}<span class="ts-stat risk">${I("clock", 11)}${hrs(m)}</span>`;
+    } else if (risk && v === "badge") {
+      pills = active;
+      badge = `<span class="ts-badge risk txt">${hrs(m)}</span>`;
+    }
+    return `<button class="t4-t t4-streak ${STK[m.streak.st][2]}${!m.steps && !m.stepsOff ? " wide" : ""}" onclick="${go("streak")}"><span class="t4-fl">${emblem(m, 30, badge)}</span><b>${m.streak.n}<small>day streak</small></b><span class="t4-pills${v === "now" ? "" : " one"}">${pills}</span></button>`;
   }
   const streakTitle = (m) => m.streak.st === "active" ? `${m.streak.n}-day streak` : m.streak.st === "broken" ? "Streak broken" : "No streak yet";
 
@@ -308,7 +342,8 @@ window.TodaySection = (function () {
   }
   function D(m, o) {
     // The user's picks of 2026-12-01 (home-today D24 / D25): the card, "2 challenges left today".
-    o = Object.assign({ bg: "card", head: "none", mets: "cols" }, o);   // D34: the user picked B, stat columns
+    // D34: the user picked B, stat columns · D37: the streak's time left as one amber "Ends in 5h" pill (A)
+    o = Object.assign({ bg: "card", head: "none", mets: "cols", streak: "swap", word: "ends" }, o);
     /* The tile's status sits in the figure's row (home-today D31, the user's review of 2026-12-02; it was a line under
        the name, with the ✓ alone in the corner): a badge 10 from the top and the side like the figure, one short word
        under it. ✓ "Done" (Elimination met) or ✓ + today's count (Standard, from 1 rep or step) · a grey ring + today's
@@ -339,7 +374,7 @@ window.TodaySection = (function () {
     return `<div class="t4${o.bg !== "none" ? ` t4-bg t4-bg-${o.bg}` : ""}">
       <div class="t4-h"><b>My Activities</b><span>${headSub}</span>${shareBtn(m)}</div>
       <div class="t4-grid">
-        <button class="t4-t t4-streak ${STK[m.streak.st][2]}${!m.steps && !m.stepsOff ? " wide" : ""}" onclick="${go("streak")}"><span class="t4-fl">${emblem(m, 30)}</span><b>${m.streak.n}<small>day streak</small></b><span class="t4-pills">${stPill(m)}</span></button>
+        ${streakTile(m, o)}
         ${steps}
         ${m.hasData || m.stepsOff ? metsRow(m, o.mets) : ""}
       </div>
@@ -590,9 +625,49 @@ window.TodaySection = (function () {
     renderStatsOptions();
   }
 
+  /* ═════════ Review 6 (2026-12-06): the streak's time left ═════════ today-streak-options.html (picked: A + "Ends in 5h", D37) */
+  let streakWord = "ends";
+  function renderStreakOptions() {
+    const m = model();
+    document.getElementById("tsGrid").innerHTML = ["swap", "pair", "badge", "now"].map((k, i) => {
+      const [name, desc] = STREAK_OPTS[k], tag = k === "now" ? "Now" : "ABC"[i];
+      return `<div class="ts-col" data-k="${tag}"><div class="ts-colh"><span class="ts-tag">${tag}</span><b>${name}</b>${k === "swap" ? `<span class="ts-h">✓ Picked</span>` : ""}</div>
+        <p class="ts-desc">${desc}</p><div class="ts-frame">${D(m, { streak: k, word: streakWord })}</div></div>`;
+    }).join("");
+    window.Icons.init(document.querySelector(".ts-page"));
+  }
+  function bootStreakOptions(el) {
+    const states = ["nothing", "progress", "broken"];
+    cur = "nothing";
+    el.innerHTML = `<div class="ts-page">
+      <div class="ts-top"><div class="ts-topin">
+        <div class="ts-row1"><a class="ts-back" href="today-section.html?only=D">${I("back", 18)}</a><h1>My Activities · streak time left</h1>
+          <button class="theme-toggle ts-theme" onclick="toggleTheme()">🌙 Dark</button></div>
+        <p class="ts-lede">Your note: “5h left to keep it” is confusing, and it takes an extra row (the Steps tile grows with it). None of A, B or C adds a row: the streak and Steps tiles stay one height. Pick a layout, and for A a wording. “Now” is the build.</p>
+        <div class="ts-ctrls">
+          <div><span class="lab">State</span><span class="ts-seg" id="tsState">${states.map((k) => `<button data-s="${k}" class="${k === cur ? "on" : ""}">${k === "progress" ? "Worked out today" : STATES[k].label}</button>`).join("")}</span></div>
+          <div><span class="lab">A's wording</span><span class="ts-seg" id="tsWord">${Object.keys(STREAK_WORDS).map((k) => `<button data-w="${k}" class="${k === streakWord ? "on" : ""}">${STREAK_WORDS[k][0]}</button>`).join("")}</span></div>
+          <div><span class="lab">Colour</span><span class="ts-seg" id="tsPal"><button data-p="energyorange" class="on">Orange</button><button data-p="teal">Teal</button></span></div>
+        </div></div></div>
+      <div class="ts-grid" id="tsGrid"></div></div>`;
+    const seg = (id, fn) => document.getElementById(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b)); fn(b);
+    });
+    seg("tsState", (b) => { cur = b.dataset.s; renderStreakOptions(); });
+    seg("tsWord", (b) => { streakWord = b.dataset.w; renderStreakOptions(); });
+    seg("tsPal", (b) => { setPal(b.dataset.p); renderStreakOptions(); });
+    const q = new URLSearchParams(location.search);
+    if (states.includes(q.get("state"))) { cur = q.get("state"); document.querySelectorAll("#tsState button").forEach((x) => x.classList.toggle("on", x.dataset.s === cur)); }
+    if (STREAK_WORDS[q.get("word")]) { streakWord = q.get("word"); document.querySelectorAll("#tsWord button").forEach((x) => x.classList.toggle("on", x.dataset.w === streakWord)); }
+    if (q.get("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    setPal(q.get("pal") === "teal" ? "teal" : "energyorange");
+    renderStreakOptions();
+  }
+
   const MSG = { streak: "Opens your streak page (restore a broken streak there)", stats: "Opens your profile Stats on today", goal: "Opens the daily step goal picker",
     run: "Opens this Full Body run's details", start: "Opens the AI workout picker", share: "Opens the Share your day sheet", chat: "Opens the challenge group chat",
     seeall: "Opens My Challenges", browse: "Opens Discover challenges", steps: "Asks for step tracking permission" };
   function act(what, name) { window.Buzzend.toast(what === "open" ? `Opens “${name}”` : MSG[what], 1800); }
-  return { boot, bootOptions, bootStatsOptions, act };
+  return { boot, bootOptions, bootStatsOptions, bootStreakOptions, act };
 })();

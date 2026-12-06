@@ -1,8 +1,8 @@
 ---
 feature: home-today
 platform: android
-spec_version: 1.6
-last_updated: 2026-12-02
+spec_version: 1.9
+last_updated: 2026-12-06
 ---
 
 # Home "Today" section (Bento) — Android conformance
@@ -21,7 +21,7 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-UI-03 | MATCH | `BuzzendTheme.colors` + light/dark inks; text in sp; names single-line ellipsis. Not yet observed on device |
 | TODAY-UI-04 | MATCH | One merged clickable per tile with contentDescription; ✎ and chat 48dp corner targets |
 | TODAY-KEEP-01 | MATCH | Streak tile (TodayGridTiles): `Momentum.state`, `{n} day streak` on one row (number via `ShrinkToFitText`, v1.4 D27), red flame + ✓/✕/dash badge, no crack (v1.3, D23); tap → `onOpenStreak` |
-| TODAY-KEEP-02 | MATCH | `HomeTodayStatus` streak risk; `Momentum.hoursLeft` + `loggedToday` (D14: `week[todayIndex]`) |
+| TODAY-KEEP-02 | MATCH | `HomeTodayStatus.streakRisk` → `Ends in {N}h` (v1.7 D37); `Momentum.hoursLeft` + `loggedToday` (D14: `week[todayIndex]`); `StreakTile` shows the risk `StreakPill` IN PLACE of `StreakStatePill` (one pill, no `FlowRow`), `StreakEmblem(atRisk)` → `TodayInk.riskBadge` + clock; `streakLabel`. Tests `risk pill only for…`, `streak labels` |
 | TODAY-KEEP-03 | MATCH | Header share iff `shareAvailable`; `showShare = true` |
 | TODAY-KEEP-04 | MATCH | Steps tile: `DailyGoal`, bar (6 above, none under, v1.4 D27), met → success; tap → `onOpenMyStatsToday`; ✎ → `showStepGoal` |
 | TODAY-KEEP-05 | MATCH | `StepsOffTile`: `Steps are off` + Enable pill → `rememberEnableStepTracking` (only the pill acts, D11) |
@@ -31,8 +31,8 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-KEEP-09 | MATCH | `ChallengeTile`: workout mark (single · Multi +N · Full Body routine icon) with `TileStatus` beside it (v1.5), name, `Day X` / `Upcoming`, compact Elimination mark, tap → `onOpenChallengeCard`, chat → `onOpenChallengeChat` · v1.2: Full Body = the routine icon (D20), tile 136 wide (D19) |
 | TODAY-KEEP-10 | MATCH | See all iff challenges non-empty (D16) → My Challenges; `NoChallengesRow` Browse → Discover |
 | TODAY-RULE-01 | MATCH | Status only from `HomeChallengeCard.today` via `HomeTodayStatus.tileStatus` |
-| TODAY-RULE-02 | MATCH | `HomeTodayStatus.eliminationStatus` (out → met → ring + count / `Pending`; v1.5 D31) |
-| TODAY-RULE-03 | MATCH | `HomeTodayStatus.standardStatus` (REPS / STEPS only, D9): ✓ + count from 1 rep or step, Multi steps pick via `stepsPicked` (D21 / D22), else ring + `Pending` |
+| TODAY-RULE-02 | MATCH | `HomeTodayStatus.eliminationStatus` (out → met → ring + count, the ring alone at 0 via `NOTHING_YET`; v1.9 D39) |
+| TODAY-RULE-03 | MATCH | `HomeTodayStatus.standardStatus` (REPS / STEPS only, D9): ✓ + count from 1 rep or step, Multi steps pick via `stepsPicked` (D21 / D22), else the ring alone (`NOTHING_YET`, no word, D39). Full Body (D38): `todayTileStatus(card, runsToday, todayDate)` (TodayChallengeRail.kt) → `HomeTodayStatus.fullBodyDoneToday(runs, routineId, level)`; `HomeChallengeCard.routineLevel` mapped from `routine.level`; `TodaySection` passes `state.myDay?.routines`. Tests `HomeTodayFullBodyTickTest` |
 | TODAY-RULE-04 | MATCH | `HomeTodayStatus.startsWord` (calendar days, device zone): `Today` / `Tomorrow` / `In N days` |
 | TODAY-RULE-05 | MATCH | `TodayChallengesHeader`: See all alone at the right, label `See all challenges` (v1.6 D33; `challengesLine` / `TodayChallengesLineText` / `TodaySummaryEntry` removed); `headerSubtitle` (v1.3, D25) |
 | TODAY-RULE-06 | MATCH | `HomeTodayStatus` steps-tile rule; streak spans 4 |
@@ -45,7 +45,7 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | TODAY-API-01 | MATCH | `ChallengeFilterRequestDto.includeToday`, set for ACTIVE in `HomeRepositoryImpl.loadChallenges`; `HomeTodayDataTest` (MockWebServer) |
 | TODAY-API-02 | MATCH | `ChallengeResponseDto.today` → `toCard` → `ChallengeToday` |
 | TODAY-COPY-01 | MATCH | "My Activities" header (v1.3); "See all" only, shown only with challenges (v1.6) |
-| TODAY-COPY-02 | MATCH | `HomeTodayStatus.eliminationStatus` / `todayCount` / `noun`: `Done` · `Out` · `{n} reps|steps|runs` · `Pending` |
+| TODAY-COPY-02 | MATCH | `HomeTodayStatus.eliminationStatus` / `todayCount` / `noun`: `Done` · `Out` · `{n} reps|steps|runs` · no word at 0 (D39) |
 | TODAY-COPY-03 | MATCH | `HomeTodayStatus.standardStatus` / `todayCount` (+ `{n} steps` for a Multi's steps pick) |
 | TODAY-COPY-04 | MATCH | `HomeTodayStatus.emptyNote`, beside the Start tile (v1.4) |
 | TODAY-COPY-05 | MATCH | `HomeTodayStatus.count` (Locale.US) |

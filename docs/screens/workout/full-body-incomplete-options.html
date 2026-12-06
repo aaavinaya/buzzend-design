@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="energyorange" data-font="nunito">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buzzend · Full Body ended early — options</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/tokens.css" />
+  <link rel="stylesheet" href="../../css/palettes.css" />
+  <link rel="stylesheet" href="../../css/fonts.css" />
+  <link rel="stylesheet" href="../../css/app.css" />
+  <link rel="stylesheet" href="../../css/screens/permission-variants.css" />
+  <link rel="stylesheet" href="../../css/screens/full-body-incomplete-options.css" />
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()" style="top:16px">🌙</button>
+  <div id="content"></div>
+  <script src="../../js/components/icons.js"></script>
+  <script src="../../js/screens/full-body-incomplete-options.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    // The app's orange, on this page only (app.js falls back to teal; setPalette would persist it).
+    document.documentElement.setAttribute("data-palette", "energyorange");
+    FullBodyIncompleteOptions.start(document.getElementById("content"));
+  </script>
+</body>
+</html>
