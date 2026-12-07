@@ -199,9 +199,9 @@ window.WinSharing = (function () {
       <div class="wc-tabs"><span class="on">Stats</span><span>Posts</span><span>Challenges</span></div></div>`;
   }
   /* The Trophy sheet: one win, with every way out of it — share it, see its post, open the challenge. One layout for every
-     viewer (2026-12-06, the user's pick "Same layout, softer share"): the full-width share on top — filled "Share your
-     win" on your own win, outlined "Share this win" on someone else's (it was a small text button at the bottom) —
-     then See the post + View challenge. */
+     viewer (2026-12-06, the user's pick "Same layout, softer share"): the full-width filled share on top — "Share your
+     win" on your own win, "Share this win" on someone else's (2026-12-07: the same filled background for both; someone
+     else's was outlined, and before that a small text button at the bottom) — then See the post + View challenge. */
   function trophySheet(s, opts) {
     const o = Object.assign({ post: true, live: false }, opts), me = own();
     const st = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
@@ -215,7 +215,7 @@ window.WinSharing = (function () {
       <div class="wy-st">${stats}</div>
       ${s.prize ? `<div class="wy-prize">${I("medal", 14)}<span>Prize: ${s.prize}</span></div>` : ""}
       <div class="acts">
-        <button class="cd-primary${me ? "" : " ghost"}" onclick="event.stopPropagation();WinSharing.act('share-live')">${I("share", 18)} ${me ? "Share your win" : "Share this win"}</button>
+        <button class="cd-primary" onclick="event.stopPropagation();WinSharing.act('share-live')">${I("share", 18)} ${me ? "Share your win" : "Share this win"}</button>
         <div class="two">
           ${o.post ? `<button class="cd-primary ghost" onclick="event.stopPropagation();Buzzend.toast('Opens the Winner post',1500)">${I("sparkles", 16)} See the post</button>` : ""}
           <button class="cd-primary ghost" onclick="event.stopPropagation();Buzzend.toast('Opens “${s.title}”',1500)">${I("trophy", 16)} View challenge</button></div>
@@ -297,7 +297,7 @@ window.WinSharing = (function () {
         <tr><td>Credential URL</td><td>The winner's profile link <code>buzzend.com/link/users/{id}</code> — it opens their profile and its Trophy case. No expiry, no credential id.</td></tr></table>
 
       <h3>${I("trophy", 16)} New links (no new screens except the Trophy sheet)</h3>
-      <ul><li><b>Trophy sheet</b> (new, bottom sheet): trophy 64 on its metal tint · ribbon · title 18 / 900 · <code>Your win · Nov 1–30</code> · stats box · prize · <b>See the post</b> + <b>View challenge</b> side by side under a full-width share button: filled <b>Share your win</b> on your own win, outlined <b>Share this win</b> on someone else's (one layout for both, 2026-12-06).</li>
+      <ul><li><b>Trophy sheet</b> (new, bottom sheet): trophy 64 on its metal tint · ribbon · title 18 / 900 · <code>Your win · Nov 1–30</code> · stats box · prize · <b>See the post</b> + <b>View challenge</b> side by side under a full-width filled share button: <b>Share your win</b> on your own win, <b>Share this win</b> on someone else's (one layout for both, 2026-12-06; the same filled background for both, 2026-12-07).</li>
         <li><b>Winner post → Trophy case</b>: opens the winner's profile scrolled to the Trophy case; that tile glows once (primary ring, 1.2 s).</li>
         <li><b>Winners card</b>: the champion block gets <code>See your win post ›</code> / <code>See the win post ›</code>; each runner-up row a small <code>Win post ›</code>; a winner viewing their own challenge gets <b>Share your win</b> inside the card. Links hide when there is no post (deleted, auto-post off, older than 48 h).</li></ul>
 
