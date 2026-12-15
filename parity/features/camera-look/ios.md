@@ -1,8 +1,8 @@
 ---
 feature: camera-look
 platform: ios
-spec_version: 2
-last_updated: 2026-12-14
+spec_version: 3
+last_updated: 2026-12-15
 ---
 
 # Camera look — iOS conformance
@@ -18,7 +18,7 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 |----|--------|-------------------|
 | LOOK-DATA-01 | MATCH | `CameraLook` (Features/AIWorkout/Domain/CameraLook.swift): mode + `noneSkeleton` + `blur` / `remove` `Areas` |
 | LOOK-DATA-02 | MATCH | `CameraLookStore` → `AccountPreferences.cameraLook` (JSON; wiped by `clearAll` on sign-out); one `CameraLookModel` per camera screen reads it, both screens share it; never sent |
-| LOOK-DATA-03 | MATCH | `CameraLookSpec` (σ 4 % / 8 %, #0A0F12, dilate 1.5 % only when the person is hidden, feather 0.5 %, 150 ms, 20 %); used by `CameraLookCompositor` |
+| LOOK-DATA-03 | MATCH | `CameraLookSpec` (σ 4 % / 8 %, #0A0F12, dilate 1.5 % only when the person is hidden, feather 0.5 %, fresh 150 ms / late 300 ms + 1.5 % late widening, 20 %); `CameraLookSpec.maskUse` (test `aLateMaskIsStillUsedUpTo300msAndNeverPastIt`); used by `CameraLookCompositor.fullFrameMask` (v3) |
 | LOOK-RULE-01 | MATCH | `CameraLook.default`; missing / unreadable / damaged JSON → default (`CameraLookStoreTests`) |
 | LOOK-RULE-02 | MATCH | `CameraLook.selecting` (`firstBlur` / `firstRemove`); each mode keeps its own `Areas` |
 | LOOK-RULE-03 | MATCH | `CameraLook.toggling` → `.refused`; `CameraLookModel.toggle` shakes the switch + `CameraLookRefusalPill` |
@@ -27,8 +27,8 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 | LOOK-RULE-06 | MATCH | Non-plain: the ONE processed CMSampleBuffer is appended to the writer and enqueued to the display layer (`CameraLookPipeline.process`, `CameraController.deliverToClip`); a dropped / failed frame is never replaced by the raw one. Plain: raw path unchanged. The old SwiftUI `PoseOverlayView` is gone (skeleton is in the frames) |
 | LOOK-RULE-07 | MATCH | `captureOutput` still feeds MediaPipe the untouched camera buffer; the compositor only reads it; landmarker options untouched |
 | LOOK-RULE-08 | MATCH | `CameraController.setLook` (sessionQueue, next frame); no pause, no writer restart. `appendToRecording` drops a frame older than the last written one, so a switch can never make the writer fail |
-| LOOK-RULE-09 | MATCH | `CameraLookCompositor.rebuiltBackground`: plate + seen (¼ res) ping-pong, learns only from a fresh mask that found a person, 100 % first time then 20 %; never-seen = σ 8 %. Resets: flip (`flipCamera`), size change (orientation), a > 0.5 s frame gap (background), Full Body `resumeFromBackground` (`resetLookPlate`), leaving Remove · Person |
-| LOOK-RULE-10 | MATCH | `failClosedFill`; no mask, a mask > 150 ms old, an empty mask (< 0.2 % person) or one from the other orientation → whole frame |
+| LOOK-RULE-09 | MATCH | `CameraLookCompositor.rebuiltBackground`: plate + seen (¼ res) ping-pong, learns only from a fresh mask (≤ 150 ms) that found a person — a late mask is passed as nil (v3) — 100 % first time then 20 %; never-seen = σ 8 %. Resets: flip (`flipCamera`), size change (orientation), a > 0.5 s frame gap (background), Full Body `resumeFromBackground` (`resetLookPlate`), leaving Remove · Person |
+| LOOK-RULE-10 | MATCH | `failClosedFill`; no mask, a newest mask > 300 ms old, an empty newest mask (< 0.2 % person) or one from the other orientation → whole frame. 150–300 ms → used, widened (`CameraLookPipeline.process` → `render(maskLate:)`, v3, LOOK-D17) |
 | LOOK-RULE-11 | MATCH | Rest card, HUD burn-in (`FullBodyClipCompositor`) and the rep badge (`VideoTranscoder`) untouched; they run on the processed clip |
 | LOOK-RULE-12 | MATCH | `CameraLookModel.showsDot` (look not default AND strip closed) → `CameraLookWandButton` (`CameraLookModelTests`) |
 | LOOK-UI-01 | MATCH | AI: `WorkoutViewfinderView.toolRail` last item in setup + counting; Full Body: `FullBodyRail.tools` setup `[.flip, .music, .look]`, exercise `[.music, .look]`, rest `[.music]` (`FullBodyV9Tests`) |
@@ -61,3 +61,4 @@ How this platform implements each SPEC requirement. One row per SPEC ID, same or
 - Implemented 2026-12-13 on branch `feat/camera-look` (build + build-for-testing green; unit tests `BuzzendTests/AIWorkout/CameraLookTests.swift`). Pixels, timing and the A12 gate are device checks (test-matrix.md); iOS is build-only here.
 - Behaviour change from today (DECISION LOOK-D8): the live skeleton is OFF by default; the old SwiftUI overlay is removed.
 - v2 (2026-12-14): the popover became the strip (LOOK-D14) and Settings → Workout → Camera look was added (LOOK-D15). Build, build-for-testing, SwiftLint and the verify hook green.
+- v3 (2026-12-15): late masks reused up to 300 ms, widened (LOOK-D17); plate learns only from fresh masks. The pose-model mask (LOOK-D16) was tried and reverted the same day after the device test (pose lag); Vision `PersonSegmenter` stays. build-for-testing green, SwiftLint clean on the changed files. The grace itself is a device check (test-matrix #24, #25).

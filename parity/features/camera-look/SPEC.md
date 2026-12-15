@@ -1,8 +1,8 @@
 ---
 feature: camera-look
 title: Camera look — None · Blur · Remove on the workout cameras
-version: 2
-last_updated: 2026-12-14
+version: 3
+last_updated: 2026-12-15
 owners: [ios, android]
 design_ref: docs/screens/workout/camera-look-options.html (option C · strip, with the wand; final 2026-12-14)
 ---
@@ -37,7 +37,7 @@ The user asked for it on 2026-12-13. The placement was first picked as option B 
 |----|-------------|------------|
 | LOOK-DATA-01 | A look is `none` (+ `skeleton` on/off), `blur` (+ `person`, `background` switches) or `remove` (+ `person`, `background` switches) | yes |
 | LOOK-DATA-02 | One stored setting per signed-in account on the phone, shared by AI Workout and Full Body. It keeps the mode and each mode's own switches. Not sent to the backend | yes |
-| LOOK-DATA-03 | Fixed values (table): blur strength, never-seen blur, removed-background colour, mask widening, edge softening, mask age limit | yes |
+| LOOK-DATA-03 | Fixed values (table): blur strength, never-seen blur, removed-background colour, mask widening, edge softening, mask age limits (fresh, late) and the late-mask widening. **MODIFIED v3** | yes |
 | LOOK-RULE-01 | A new account (or a missing or unreadable setting) starts on **None, skeleton off** | yes |
 | LOOK-RULE-02 | Picking Blur for the first time turns on **Background** only; picking Remove for the first time turns on **Person** only. After that, each mode keeps its own switches | yes |
 | LOOK-RULE-03 | In Blur and Remove at least one switch stays on. Turning off the last one is refused (shake + LOOK-COPY-05) | yes |
@@ -46,8 +46,8 @@ The user asked for it on 2026-12-13. The placement was first picked as option B 
 | LOOK-RULE-06 | **The saved clip = the screen.** The effect and the skeleton (when shown) are in the recorded frames. Unprocessed frames are never written while the look isn't plain | yes |
 | LOOK-RULE-07 | Rep counting reads the untouched camera frames. The pose model's settings, the landmarks and the counts are identical to today in every look | yes |
 | LOOK-RULE-08 | A change applies from the next frame, live and in the clip, in any phase. It never pauses the set and never interrupts the recording | yes |
-| LOOK-RULE-09 | Rebuilt background (Remove → Person): built in memory from pixels where the person isn't; never-seen pixels show a heavy blur; reset on the listed events | yes |
-| LOOK-RULE-10 | **Fail closed:** with no fresh mask (no person found, or the mask is older than the age limit), every hidden area covers the whole frame. The raw picture never shows in an area that should be hidden | yes |
+| LOOK-RULE-09 | Rebuilt background (Remove → Person): built in memory from pixels where a FRESH mask says the person isn't; never-seen pixels show a heavy blur; reset on the listed events. **MODIFIED v3** | yes |
+| LOOK-RULE-10 | **Fail closed:** with no usable mask (the newest mask found no person, or it is older than the late limit), every hidden area covers the whole frame. A late mask is still used, widened (LOOK-DATA-03). The raw picture never shows in an area that should be hidden. **MODIFIED v3** | yes |
 | LOOK-RULE-11 | The Full Body rest card stays solid black over the camera. The HUD and rep badge are burned on top of the processed clip at upload, as today | yes |
 | LOOK-RULE-12 | **MODIFIED v2.** The wand shows a dot while the look isn't the default (mode ≠ None, or the skeleton is on) and the strip is closed | yes |
 | LOOK-UI-01 | Wand = the last rail item wherever the rail shows: AI setup (flip, music, **wand**); AI counting (help, music, **wand**); Full Body setup (flip, music, **wand**); Full Body exercise (music, **wand**) | yes |
@@ -94,7 +94,9 @@ The user asked for it on 2026-12-13. The placement was first picked as option B 
 | Mask widening, when the person is hidden (Blur → Person, Remove → Person) | dilate by **1.5 %** of the short edge | Fast moves must not leak an edge |
 | Mask widening, background only | **0** | Keeps the person's outline tight (no room halo) |
 | Edge softening | feather **0.5 %** of the short edge | Both cases |
-| Mask age limit | **150 ms** behind the frame being drawn | Older counts as "no mask" (LOOK-RULE-10) |
+| Mask age: fresh | up to **150 ms** behind the frame being drawn | Used as is (v3) |
+| Mask age: late | **150–300 ms** behind | Still used, widened by a further **1.5 %** of the short edge (every look); teaches the rebuilt background nothing (DECISION LOOK-D17, v3) |
+| Mask age: too old | over **300 ms**, or the newest mask found no person | Counts as "no mask" (LOOK-RULE-10) |
 
 ### LOOK-RULE-05
 "Plate" = the rebuilt background (LOOK-RULE-09). "Dark" = the removed-background colour.
@@ -120,7 +122,8 @@ The user asked for it on 2026-12-13. The placement was first picked as option B 
 
 ### LOOK-RULE-09
 - **Builds:** in every phase while the look is Remove · Person (setup included). A pixel joins the plate when that
-  frame's widened mask says it isn't the person, blended in at 20 % per frame so lighting changes catch up.
+  frame's widened mask says it isn't the person, blended in at 20 % per frame so lighting changes catch up. Only a
+  fresh mask (LOOK-DATA-03) teaches the plate; a late one doesn't (the person may have moved off it).
 - **Never seen:** a pixel the plate has never seen shows the current frame blurred by the never-seen σ.
 - **Reset:**
   - a lens flip;
@@ -136,6 +139,10 @@ The user asked for it on 2026-12-13. The placement was first picked as option B 
 | Blur (any switch) | blurred |
 | Remove · Person | plate (never-seen areas blurred) |
 | Remove · Background, Remove · both | dark |
+
+"No fresh mask" here means no usable mask: none at all, older than 300 ms, or the segmenter's newest mask found no
+person (an older mask never stands in for an empty newer one). Only a mask that is merely late (150–300 ms) is reused
+(DECISION LOOK-D17).
 
 The skeleton is still drawn whenever the pose is tracked. Fail closed applies in every phase, and it is what the clip
 records.
@@ -179,6 +186,10 @@ These are switches, so their on or off state is read out with them.
 
 ## Changelog
 - v1 (2026-12-13): initial spec. Decisions LOOK-D1…D10 from the user's answers and the options page pick (B).
+- v3 (2026-12-15): after tester reports (whole-screen blur or dark during reps, the person vanishing for a moment).
+  MODIFIED LOOK-DATA-03 and LOOK-RULE-10 (late masks up to 300 ms reused, widened; DECISION LOOK-D17) and LOOK-RULE-09
+  (only fresh masks teach the plate). The pose model's own mask was tried the same day (LOOK-D16) and reverted after
+  the iOS device test: pose lagged and counting suffered. The separate segmenters stay (LOOK-D9).
 - v2 (2026-12-14): the popover becomes the strip (option C, with the wand; LOOK-D14): MODIFIED LOOK-RULE-12, LOOK-UI-02,
   LOOK-UI-03, LOOK-UI-04, LOOK-COPY-01, LOOK-COPY-03, LOOK-COPY-04; ADDED LOOK-UI-06. Settings entry (LOOK-D15): ADDED
   LOOK-SET-01…03, LOOK-COPY-07, LOOK-COPY-08.

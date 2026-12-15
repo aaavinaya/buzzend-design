@@ -28,3 +28,5 @@ Use the front camera unless a step says otherwise.
 | 21 | Samsung freeze quirk (Android) | Galaxy A56/F55/M55, AI Workout in None then Blur, wait in setup 30 s, then GO | Preview and reps never freeze with the always-bound effect and its shared stream | LOOK-RULE-06, LOOK-PERF-02 |
 | 22 | Renderer unavailable (Android) | Debug: force `LookGlProcessor` to fail, with Blur stored, then do a set and Finish | Plain live view, no wand, reps count, the summary has no video | LOOK-RULE-10 |
 | 23 | Full Body clip join | Full Body in Blur · Background, background the app mid-set, come back, finish | Every joined piece keeps the blur; no raw frame at a join | LOOK-RULE-06, LOOK-EDGE-02 |
+| 24 | No flashes during reps | Blur · Background and Remove · Background, 20 high knees and 10 jumping jacks | The picture never blurs or goes dark as a whole while you're in view; at most a thin edge on the fastest moves | LOOK-RULE-10, LOOK-DATA-03 |
+| 25 | Walk out | Remove · Background, walk out of the frame quickly | The frame goes dark at once; the room where you stood doesn't flash | LOOK-RULE-10 |
