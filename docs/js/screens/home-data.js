@@ -27,6 +27,7 @@ window.HomeData = (function () {
          count and no goal, so the reps this used to show were invented. Day/days/members match
          the same challenges in social-data.js. */
       challenges: [
+        { i:"jumping", n:"Jumping Jack Battle", m:"Day 3/10 · 18 members", p:30, elim:true, by:"Ravi Thapa", byAv:"#c98a9a,#7a3a5a" },
         { i:"squat", n:"Squad Squats", m:"Day 9/21 · 23 members", p:43, mine:true },
         { i:"squat", n:"30-Day Squats", m:"Day 12/30 · 245 members", p:40, by:"Adesh Pokhrel", byAv:"#9bb7c9,#5e7d99" },
         { i:"pushup", n:"Push-up Power", m:"Day 13/14 · 132 members", p:93, by:"Maya Gurung", byAv:"#caa6c9,#9a5e96" },

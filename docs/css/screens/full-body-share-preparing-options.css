@@ -1,0 +1,100 @@
+/* Full Body — Share always on, and the clip Preview while the workout video is still being saved (2026-12-07).
+   Mirrors the app's results bar and its dark clip Preview (top bar · clip · Edit video / Save copy).
+   Exploration canvas only. */
+
+/* results (light) — only what matters here: the hero line and the pinned bar */
+.fsp-res { flex: 1; display: flex; flex-direction: column; min-height: 772px; background: var(--bg-canvas); }
+.fsp-res-body { flex: 1; padding: 16px 18px; }
+.fsp-line { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 12px;
+  font: 600 14px var(--font); color: var(--text-secondary); }
+.fsp-line .bz-ico { color: var(--primary); }
+.fsp-hero { border-radius: var(--r-lg); padding: 22px 18px 20px; color: #fff; text-align: center;
+  background: linear-gradient(135deg, #1aa06d, #12b886); display: flex; flex-direction: column; align-items: center; }
+.fsp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: var(--r-pill);
+  background: rgba(255,255,255,.22); font: 900 12px var(--font); }
+.fsp-stars { display: inline-flex; align-items: center; gap: 6px; margin: 16px 0 8px; padding: 9px 18px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, #f6c651 22%, #fff); color: #a16207; font: 800 20px var(--font); }
+.fsp-stars svg { fill: currentColor; }
+.fsp-band { font: 900 15px var(--font); }
+.fsp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.fsp-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 4px; text-align: center; }
+.fsp-tile b { font: 900 18px var(--font); color: var(--text-primary); }
+.fsp-tile b small { font: 800 12px var(--font); color: var(--text-tertiary); }
+.fsp-tile span { display: block; font: 800 10.5px var(--font); color: var(--text-tertiary); margin-top: 3px; }
+.fsp-note { margin: 18px 4px 0; font: 700 13px var(--font); color: var(--text-tertiary); text-align: center; line-height: 1.45; }
+.fsp-bar { display: flex; gap: 10px; padding: 12px 18px 22px; background: var(--bg-canvas); }
+.fsp-home { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
+  display: grid; place-items: center; color: var(--text-primary); flex: none; }
+.fsp-ghost, .fsp-share { flex: 1; height: 52px; border-radius: var(--r-md); display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; font: 900 15px var(--font); }
+.fsp-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); }
+.fsp-share { background: var(--primary); color: var(--on-primary, #fff); }
+.fsp-share.waiting { opacity: .6; }
+
+/* the dark clip Preview */
+.screen.fsp-dark { background: #0b0b0d; }
+.screen.fsp-dark .statusbar { color: #fff; }
+.fsp { flex: 1; display: flex; flex-direction: column; min-height: 772px; color: #fff; }
+.fsp-top { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; }
+.fsp-top b { position: absolute; left: 0; right: 0; text-align: center; font: 900 15px var(--font); pointer-events: none; }
+.fsp-back { width: 40px; height: 40px; display: grid; place-items: center; color: #fff; }
+.fsp-post { display: inline-flex; align-items: center; height: 34px; border-radius: var(--r-pill); background: var(--primary);
+  color: #fff; font: 900 14px var(--font); overflow: hidden; }
+.fsp-post span { padding: 0 12px; }
+.fsp-post i { width: 1px; align-self: stretch; background: rgba(255,255,255,.35); }
+.fsp-post .bz-ico { margin: 0 9px 0 7px; transform: rotate(90deg); }
+.fsp-off { opacity: .4; }
+.fsp-clip { position: relative; flex: 1; margin: 0; background: #000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.fsp-foot { display: flex; gap: 10px; padding: 6px 14px 18px; }
+.fsp-btn { flex: 1; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; font: 900 14px var(--font); color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+
+/* the spinner (iOS ProgressView / Android CircularProgressIndicator) */
+.fsp-spin { width: 34px; height: 34px; border-radius: 50%; border: 3.5px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  border-top-color: var(--primary); animation: fsp-rot .9s linear infinite; }
+.fsp-spin.sm { width: 16px; height: 16px; border-width: 2.5px; }
+.fsp-spin.light { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+@keyframes fsp-rot { to { transform: rotate(360deg); } }
+
+/* option 1 — the words under the spinner */
+.fsp-o1 h3 { font: 900 17px var(--font); margin: 16px 0 0; }
+.fsp-o1 p { font: 700 13px var(--font); color: rgba(255,255,255,.62); margin: 6px 0 0; }
+
+/* option 2 — the "Applying edits" pill, over a soft shimmer */
+.fsp-shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, #0d0d10 30%, #1c1c22 50%, #0d0d10 70%);
+  background-size: 250% 100%; animation: fsp-shim 1.6s ease-in-out infinite; }
+@keyframes fsp-shim { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.fsp-pill { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 7px; height: 32px;
+  padding: 0 12px 0 10px; border-radius: var(--r-pill); background: rgba(0,0,0,.62); font: 700 13px var(--font); }
+
+/* option 3 — the routine card */
+.fsp-card { width: 250px; padding: 22px 18px 20px; border-radius: 22px; background: #17171c; border: 1px solid rgba(255,255,255,.1); }
+.fsp-card .ic { width: 54px; height: 54px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center;
+  color: var(--primary); background: color-mix(in srgb, var(--primary) 18%, transparent); }
+.fsp-card h3 { font: 900 18px var(--font); margin: 12px 0 2px; }
+.fsp-card .meta { font: 700 13px var(--font); color: rgba(255,255,255,.62); }
+.fsp-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); margin: 18px 0 10px; overflow: hidden; position: relative; }
+.fsp-track::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--primary);
+  animation: fsp-slide 1.2s ease-in-out infinite; }
+@keyframes fsp-slide { from { left: -40%; } to { left: 100%; } }
+.fsp-card .wait { font: 800 12.5px var(--font); color: rgba(255,255,255,.75); }
+
+/* the failure state */
+.fsp-fail { display: flex; flex-direction: column; align-items: center; }
+.fsp-fail .ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #ffb4a8;
+  background: rgba(255,120,100,.14); }
+.fsp-fail h3 { font: 900 18px var(--font); margin: 14px 0 0; }
+.fsp-fail p { font: 700 13px var(--font); color: rgba(255,255,255,.62); margin: 6px 24px 0; line-height: 1.45; }
+.fsp-fail .go { margin-top: 18px; height: 44px; padding: 0 20px; border-radius: var(--r-md); background: #fff; color: #111;
+  display: inline-flex; align-items: center; gap: 8px; font: 900 14px var(--font); }
+
+/* page chrome — same as the other option pages */
+.fsp-group { margin-top: 26px; }
+.fsp-group h2 { font: 900 18px var(--font); color: var(--text-primary); text-align: center; margin: 0; }
+.fsp-group > p { font: 600 13px var(--font); color: var(--text-secondary); text-align: center; margin: 6px 20px 0; }
+.fsp-spec { max-width: 860px; margin: 34px auto 0; padding: 22px 26px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); }
+.fsp-spec h2 { font: 900 18px var(--font); color: var(--text-primary); margin: 0 0 10px; }
+.fsp-spec li { font: 600 13.5px var(--font); color: var(--text-secondary); line-height: 1.55; margin-bottom: 6px; }
+.fsp-spec li b { color: var(--text-primary); }

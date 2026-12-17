@@ -1,0 +1,72 @@
+/* Avatar mode — design options (exploration canvas, not a final screen).
+   Reuses the viewfinder world from moment.css (.cm*) and the variants canvas from permission-variants.css (.pv-*).
+   The avatar is drawn as an inline SVG stand-in for the 3D character (no image assets). */
+
+.am-group { margin-top: 34px; }
+.am-group > h2 { text-align: center; font: 900 19px var(--font); color: var(--text-primary); margin: 0; }
+.am-group > p { text-align: center; font: 600 12.5px var(--font); color: var(--text-secondary); margin: 6px auto 0; max-width: 640px; }
+
+/* virtual scene behind the avatar: the camera image is hidden */
+.cm.am-scene { background:
+    radial-gradient(90% 50% at 50% 30%, #243041 0%, transparent 65%),
+    linear-gradient(180deg, #121722 0%, #0d1119 60%, #0a0d14 100%); }
+.am-floor { position:absolute; left:-10%; right:-10%; bottom:0; height:34%; z-index:1;
+  background: linear-gradient(180deg, #1a202c 0%, #141923 100%); transform: perspective(500px) rotateX(48deg); transform-origin: bottom; }
+
+.am-fig { position:relative; z-index:2; flex:1; display:grid; place-items:center; }
+.am-fig svg { height: 76%; width: auto; overflow: visible; }
+.am-skin { fill: #d9dde6; }
+.am-shirt { fill: #2a6c78; }
+.am-pants { fill: #20242c; }
+.am-hair { fill: #e05a55; }
+.am-ring { fill: none; stroke-width: 7; opacity: .9; }
+.am-ring2 { fill: none; stroke-width: 18; opacity: .25; }
+.am-glow { fill: #ffc24d; opacity: .55; }
+.am-outline { fill: none; stroke-width: 6; stroke-linejoin: round; opacity: .95; }
+.am-ghost { opacity: .32; }
+
+/* rail (right edge, under the bar) — same glass discs as the prototype's tool rail */
+.am-rail { position:absolute; right:14px; top:70px; z-index:7; display:flex; flex-direction:column; gap:12px; align-items:center; }
+.am-rail .b { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#fff;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); }
+.am-rail .b.on { background: color-mix(in srgb, var(--primary) 80%, transparent); border-color: transparent; }
+.am-rail .lab { font: 800 10px var(--font); color: rgba(255,255,255,.75); margin-top: -6px; }
+.am-tip { position:absolute; right:66px; top:78px; z-index:7; font:800 11.5px var(--font); color:#0a1012; background:#fff; border-radius:10px; padding:7px 10px; }
+
+.am-seg { position:relative; z-index:6; align-self:center; display:inline-flex; padding:4px; border-radius:99px; gap:4px;
+  background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); margin-top:6px; }
+.am-seg span { font:800 12px var(--font); color:rgba(255,255,255,.8); padding:7px 14px; border-radius:99px; }
+.am-seg span.on { background:#fff; color:#0a1012; }
+
+.am-sheet { position:absolute; left:10px; right:10px; bottom:10px; z-index:9; background: var(--surface); color: var(--text-primary);
+  border-radius: 22px; padding: 14px; box-shadow: 0 -10px 40px rgba(0,0,0,.4); }
+.am-sheet h4 { font: 900 15px var(--font); margin: 2px 4px 10px; }
+.am-opt { display:flex; align-items:center; gap:12px; padding:11px 10px; border-radius:14px; font:800 14px var(--font); }
+.am-opt.on { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.am-opt .tick { margin-left:auto; }
+.am-opt .sw { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+
+.am-cue { position:relative; z-index:6; align-self:center; font:700 13px var(--font); color:#fff; padding:9px 16px; border-radius:99px;
+  background: rgba(0,0,0,.55); margin-bottom: 8px; display:inline-flex; gap:8px; align-items:center; }
+.am-cue .dot { width:9px; height:9px; border-radius:50%; background:#ffc24d; }
+
+/* post-time clip chooser (app theme, not the dark viewfinder) */
+.am-post { flex:1; display:flex; flex-direction:column; background: var(--bg-canvas); padding: 10px 18px 22px; min-height: 772px; }
+.am-post-top { display:flex; align-items:center; justify-content:space-between; font: 900 16px var(--font); color: var(--text-primary); padding: 8px 0 14px; }
+.am-video { position:relative; border-radius: 22px; overflow:hidden; height: 470px; display:flex; flex-direction:column; }
+.am-video .cm { min-height: 470px; }
+.am-psg { display:flex; background: color-mix(in srgb, var(--text-primary) 7%, transparent); border-radius: 99px; padding: 4px; margin-bottom: 14px; }
+.am-psg span { flex:1; text-align:center; font: 800 13px var(--font); color: var(--text-secondary); padding: 9px 0; border-radius: 99px; }
+.am-psg span.on { background: var(--surface); color: var(--text-primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.am-cards { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.am-card { border-radius: 18px; overflow:hidden; border: 2px solid transparent; background: var(--surface); }
+.am-card.on { border-color: var(--primary); }
+.am-card .thumb { height: 300px; display:flex; flex-direction:column; }
+.am-card .thumb .cm { min-height: 300px; }
+.am-card .cap { display:flex; align-items:center; gap:8px; padding: 10px 12px; font: 800 13px var(--font); color: var(--text-primary); }
+.am-card .cap .r { margin-left:auto; width:20px; height:20px; border-radius:50%; border:2px solid var(--text-tertiary, #aab); }
+.am-card.on .cap .r { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 45%, transparent 50%); }
+.am-switch { margin-top: 12px; text-align:center; font: 800 13.5px var(--font); color: var(--primary); }
+.am-post-foot { margin-top:auto; display:flex; gap:10px; padding-top: 16px; }
+.am-post-foot .fl-btn-primary { flex:1; }
+.am-photo { background: linear-gradient(180deg, #5b6670 0%, #39424a 60%, #262c31 100%); }
