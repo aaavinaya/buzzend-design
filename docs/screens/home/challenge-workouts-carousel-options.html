@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="energyorange" data-font="nunito">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buzzend · Challenge detail · workouts as mini tiles · every challenge type</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/tokens.css" />
+  <link rel="stylesheet" href="../../css/palettes.css" />
+  <link rel="stylesheet" href="../../css/fonts.css" />
+  <link rel="stylesheet" href="../../css/screens/challenge-detail.css" />
+  <style>
+    /* Design page only (2026-12-16). The user picked "Mini tiles" for the challenge detail's workouts and asked for
+       every case: Standard / Elimination × Multi / Full Body (2026-12-16: single-workout challenges have no
+       workout list and stay as they are). Tile icon: no background, a bit
+       bigger. Cards drawn "As now" don't change (challenge-multi.js todayCard() / fbStdTop(), challenge-elim.js
+       todayCard()); only the workout lists become tiles. */
+    body { background:var(--bg-canvas); margin:0; padding:24px; font-family:var(--font); color:var(--text-primary); }
+    .wrap { max-width:1250px; margin:0 auto; }
+    .head h1 { font:900 22px var(--font); margin:0 0 6px; }
+    .head p { font:600 14px var(--font); color:var(--text-secondary); margin:0; max-width:980px; line-height:1.45; }
+    .ctl { margin:14px 0 6px; display:flex; flex-wrap:wrap; gap:18px; }
+    .ctl .g { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font:800 12.5px var(--font); color:var(--text-secondary); }
+    .ctl .g > em { font-style:normal; margin-right:4px; }
+    .ctl button { font:800 12.5px var(--font); padding:6px 11px; border-radius:99px; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-secondary); cursor:pointer; }
+    .ctl button.on { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
+
+    /* a section = one challenge type × category */
+    .sec { margin-top:30px; }
+    .sec-h { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding-bottom:8px; border-bottom:1px solid var(--divider); }
+    .sec-h h2 { font:900 18px var(--font); margin:0; }
+    .sec-h .tag { font:900 11px var(--font); letter-spacing:.3px; text-transform:uppercase; padding:3px 8px; border-radius:99px;
+      color:var(--text-secondary); background:var(--surface-alt); }
+    .sec-h .tag.el { color:var(--primary); background:color-mix(in srgb,var(--primary) 13%,transparent); }
+    .sec-h p { flex-basis:100%; margin:4px 0 0; font:600 13px var(--font); color:var(--text-secondary); line-height:1.45; }
+    .sec-h p b { color:var(--text-primary); }
+    .frames { display:flex; gap:22px; flex-wrap:wrap; margin-top:14px; align-items:flex-start; }
+    .fr { width:372px; display:flex; flex-direction:column; gap:8px; }
+    .fr-cap { display:flex; justify-content:space-between; align-items:center; gap:8px; font:900 13.5px var(--font); }
+    .fr-cap .hgt { flex:none; font:900 11.5px var(--font); color:var(--text-secondary); background:var(--surface); border:1px solid var(--border);
+      border-radius:99px; padding:2px 8px; white-space:nowrap; }
+    .phone { background:var(--bg-canvas); border:1px solid var(--border); border-radius:26px; padding:14px 0; box-shadow:0 6px 24px rgba(0,0,0,.06);
+      display:flex; flex-direction:column; gap:10px; }
+    .phone .el-today, .phone .mw-mine { margin:0 14px; }
+    .asnow { position:relative; }
+    .asnow::after { content:"As now"; position:absolute; top:-7px; right:22px; font:900 10px var(--font); letter-spacing:.3px; text-transform:uppercase;
+      padding:2px 7px; border-radius:99px; color:var(--text-tertiary); background:var(--bg-canvas); border:1px solid var(--border); }
+    /* Full Body Standard "my card": challenge-detail.css loses its .mw-mine base rule to a leftover line above it (a
+       prototype bug, fixed when the prototype itself is updated), so it's restated here. */
+    .phone .mw-mine { display:flex; align-items:center; gap:14px; padding:13px 15px; border-radius:var(--r-lg); background:var(--surface);
+      border:1px solid var(--border); box-shadow:var(--shadow-card); }
+
+    /* the card around the tiles (header / status pill / footer unchanged) */
+    .card { margin:0 14px; background:var(--surface); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow-card);
+      padding:14px 15px 13px; overflow:hidden; }
+    .card.ok { border-color:color-mix(in srgb,#16a34a 35%,transparent); background:color-mix(in srgb,#16a34a 5%,var(--surface)); }
+    .th { display:flex; justify-content:space-between; align-items:center; gap:8px; font:800 11.5px var(--font); color:var(--text-tertiary); }
+    .th span { display:inline-flex; align-items:center; gap:5px; }
+    .pill { display:inline-flex; align-items:center; gap:6px; margin:10px 0 0; padding:5px 11px; border-radius:99px;
+      font:800 12.5px var(--font); color:var(--text-secondary); background:color-mix(in srgb,var(--primary) 13%,transparent); }
+    .pill.ok { color:#15803d; background:color-mix(in srgb,#16a34a 13%,transparent); }
+    .tf { margin-top:10px; font:700 12.5px var(--font); color:var(--text-secondary); }
+    .hh { display:flex; align-items:center; gap:6px; font:900 14px var(--font); color:var(--text-primary); }
+    .hh .bz-ico { color:var(--primary); }
+    .hh span { margin-left:auto; font:700 11.5px var(--font); color:var(--text-tertiary); }
+    .hf { margin-top:10px; padding-top:9px; border-top:1px solid var(--divider); font:700 12px var(--font); color:var(--text-tertiary); }
+
+    /* the sideways rail: bleeds to the card's edges so the next tile peeks out */
+    .rail { display:flex; gap:8px; overflow-x:auto; margin:12px -15px 0; padding:1px 15px 2px; scroll-snap-type:x mandatory;
+      scroll-padding:0 15px; scrollbar-width:none; }
+    .rail::-webkit-scrollbar { display:none; }
+
+    /* ── the mini tile ── */
+    .tile { flex:none; box-sizing:border-box; scroll-snap-align:start; width:92px; height:106px; position:relative; overflow:hidden;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:6px 6px 7px;
+      border:1px solid var(--border); border-radius:14px; background:var(--surface); text-align:center; cursor:pointer; }
+    .tile.met { border-color:color-mix(in srgb,#16a34a 35%,transparent); background:color-mix(in srgb,#16a34a 6%,var(--surface)); }
+    .tile .art { position:relative; width:42px; height:42px; display:grid; place-items:center; flex:none; margin-bottom:3px; }
+    .tile .art svg, .tile .art img { width:42px; height:42px; }
+    .tile .art .ukn { color:var(--text-tertiary); display:grid; }
+    .tile .art .ukn svg { width:26px; height:26px; }
+    .tile .play { position:absolute; right:-5px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:var(--primary); color:#fff;
+      display:grid; place-items:center; border:2px solid var(--surface); }
+    .tile.met .play { border-color:color-mix(in srgb,#16a34a 6%,var(--surface)); }
+    .tile .play svg { width:8px; height:8px; }
+    .tile .nm { font:800 12px var(--font); color:var(--text-primary); max-width:100%; line-height:1.15;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .tile .vl { font:700 11px var(--font); color:var(--text-secondary); max-width:100%; line-height:1.2;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .tile .edge { position:absolute; left:0; bottom:0; height:3px; background:var(--primary); }
+    .tile.met .edge { background:#16a34a; }
+    /* the corner slot: ✓ done · spinner syncing · "Auto" steps not met yet */
+    .tile .corner { position:absolute; top:6px; right:6px; }
+    .okdot { width:18px; height:18px; border-radius:50%; background:#16a34a; color:#fff; display:grid; place-items:center; }
+    .auto { font:900 9.5px var(--font); letter-spacing:.2px; color:var(--text-tertiary); background:var(--surface-alt); border-radius:99px; padding:2px 5px; }
+    .spin { width:14px; height:14px; border-radius:50%; border:2px solid color-mix(in srgb,var(--primary) 25%,transparent);
+      border-top-color:var(--primary); animation:spin .8s linear infinite; display:inline-block; box-sizing:border-box; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>Challenge detail · workouts as mini tiles · Multi and Full Body</h1>
+      <p>Only <b>Multi</b> and <b>Full Body</b> challenges get the tiles, in Standard and Elimination; a single-workout challenge stays
+        as it is. Each frame is one state of the challenge page. Cards marked “As now” don't change. The pill shows how tall the tile card is.</p>
+    </div>
+    <div class="ctl" id="ctl"></div>
+    <div id="page"></div>
+  </div>
+
+  <script src="../../js/components/icons.js"></script>
+  <script>
+  (function () {
+    const I = (n, s) => window.Icons.svg(n, s);
+    const fmt = (n) => n.toLocaleString("en-US");
+
+    const EX = {
+      squat:    { n: "Squats",        l: "squats",        art: "squat",        demo: true },
+      pushup:   { n: "Push-ups",      l: "push-ups",      art: "pushup",       demo: true },
+      burpee:   { n: "Burpees",       l: "burpees",       art: "burpee",       demo: true },
+      jumping:  { n: "Jumping Jacks", l: "jumping jacks", art: "jumping-jack", demo: true },
+      highknee: { n: "High Knees",    l: "high knees",    art: "high-knee",    demo: true },
+      situp:    { n: "Sit-ups",       l: "sit-ups",       art: "situp",        demo: false },
+      steps:    { n: "Steps",         l: "steps",         art: "walk",         demo: false, steps: true },
+      plank:    { n: "Plank",         l: "plank",         art: null,           demo: false, unknown: true },
+    };
+    const FB_MED = [["jumping", 30], ["highknee", 35], ["squat", 35], ["pushup", 20], ["burpee", 15]];   // Penta · Medium (full-body-data.js)
+    const fbTotal = FB_MED.reduce((a, x) => a + x[1], 0);
+
+    /* ── the tile ── */
+    const art = (e) => `<span class="art">${e.art ? window.Icons.workout(e.art, 42, "real") : `<span class="ukn">${I("dumbbell", 26)}</span>`}${e.demo ? `<i class="play">${I("play", 8)}</i>` : ""}</span>`;
+    // Today checklist: [key, done, target, flag]
+    function todayTile([k, v, t, flag]) {
+      const e = EX[k], met = v >= t, pct = Math.min(100, Math.round((v / t) * 100));
+      const corner = met ? `<span class="corner okdot">${I("check", 11)}</span>`
+        : e.steps ? (flag === "sync" ? `<i class="corner spin"></i>` : `<span class="corner auto">Auto</span>`) : "";
+      return `<div class="tile${met ? " met" : ""}">${corner}${art(e)}<span class="nm">${e.n}</span><span class="vl">${fmt(v)} / ${fmt(t)}</span>
+        <i class="edge" style="width:${pct}%"></i></div>`;
+    }
+    // How it's done: [key, value]
+    const howTile = ([k, value]) => `<div class="tile">${art(EX[k])}<span class="nm">${EX[k].n}</span>${value ? `<span class="vl">${value}</span>` : ""}</div>`;
+
+    /* ── cards ── */
+    function todayCard(lines, o) {
+      o = o || {};
+      const left = lines.filter(([, v, t]) => v < t).length, [d, of] = o.day || [3, 14];
+      return `<div class="card tiles${left ? "" : " ok"}">
+        <div class="th"><span>Today · Day ${d} of ${of}</span><span>${I("clock", 13)} ${o.left || "5h 20m"} left</span></div>
+        <div class="pill${left ? "" : " ok"}">${left ? `${I("target", 15)} ${left} workout${left > 1 ? "s" : ""} left` : `${I("check", 15)} Safe for today`}</div>
+        <div class="rail">${lines.map(todayTile).join("")}</div>
+        <div class="tf">${left ? "Finish every workout to stay in." : "Come back tomorrow — same targets."}</div></div>`;
+    }
+    const howCard = (rows, o) => { o = o || {};
+      return `<div class="card tiles"><div class="hh">${I("play", 15)} How it's done<span>${o.sub || "Tap one to watch the demo"}</span></div>
+        <div class="rail">${rows.map(howTile).join("")}</div>${o.foot ? `<div class="hf">${o.foot}</div>` : ""}</div>`; };
+    const fbHow = (o) => howCard((o && o.old) ? FB_MED.map(([k]) => [k]) : FB_MED.map(([k, r]) => [k, `${r} reps`]),
+      (o && o.old) ? { sub: "Penta" } : { sub: "Penta · Medium · 1 round", foot: `${fbTotal} reps in one full session` });
+
+    // "As now" cards (unchanged)
+    const outCard = (sub) => `<div class="el-today out asnow"><div class="el-out-ic">${I("flag", 18)}</div><div><b>You're out</b><span>${sub}</span></div></div>`;
+    const fbHead = `<div class="el-today-h"><span>Today · Day 3 of 7</span><span>${I("clock", 13)} 5h 20m left</span></div>`;
+    const dots = (n) => `<div class="mw-dots">${FB_MED.map(([k], i) => `<span class="${i < n ? "on" : ""}">${window.Icons.workout(EX[k].art, 18, "outlined")}</span>`).join("")}</div>`;
+    const fbToday = {
+      none: `<div class="el-today asnow">${fbHead}<div class="mw-fbstate">${I("activity", 20)}<b>Not finished today · 5h 20m left</b></div>${dots(0)}
+        <div class="el-today-f"><span>Finish Penta on Medium once.</span></div></div>`,
+      stopped: `<div class="el-today asnow">${fbHead}<div class="mw-fbstate warn">${I("alert", 20)}<b>You stopped at push-ups. Finish one full routine to stay in.</b></div>${dots(3)}
+        <div class="el-today-f"><span>Reps still count toward your total.</span></div></div>`,
+      done: `<div class="el-today ok asnow">${fbHead}<div class="mw-fbstate">${I("check", 20)}<b>Done for today (Medium)</b></div>
+        <div class="el-today-f"><span class="ok">${I("check", 14)} You're through to tomorrow</span><span>${fbTotal} reps today</span></div></div>`,
+    };
+    const fbMine = `<div class="mw-mine asnow"><div><b>398</b><span>reps</span></div><div><b>#4</b><span>of 12</span></div>
+      <div class="t"><b>12 reps behind #3</b><span>Catch Kiran</span></div></div>`;
+
+    const TAPS_TODAY = "<b>Tile</b> → starts that workout · <b>icon ▶</b> → the demo · <b>Steps tile</b> → syncs now · a done tile shows ✓ (its icon still opens the demo) · a workout the app can't record has no start.";
+    const TAPS_HOW = "<b>Icon ▶</b> → the demo · <b>the rest of the tile</b> → starts that workout while the main button is Record / Start (Full Body: the whole routine); otherwise the whole tile opens the demo. Same as today's rows.";
+
+    /* ── the six sections ── */
+    const SECTIONS = [
+      { id: "std-multi", type: "Standard", kind: "Multi", taps: TAPS_HOW,
+        about: "Only <b>How it's done</b> (no Today card). No daily target, so a tile shows just the name.",
+        frames: [
+          ["3 workouts", howCard([["squat"], ["pushup"], ["burpee"]])],
+          ["With Steps", howCard([["steps", "Auto"], ["jumping"], ["squat"]])],
+          ["5 workouts · scrolls", howCard([["squat"], ["pushup"], ["burpee"], ["jumping"], ["highknee"]])],
+          ["A workout with no demo yet", howCard([["squat"], ["situp"], ["pushup"]])],
+        ] },
+      { id: "std-fb", type: "Standard", kind: "Full Body", taps: TAPS_HOW,
+        about: "Your card stays as it is; <b>How it's done</b> lists the routine in order as tiles.",
+        frames: [
+          ["Member · running", fbMine + fbHow()],
+          ["Before it starts · not a member", fbHow()],
+          ["Older challenge (no level)", fbHow({ old: true })],
+        ] },
+      { id: "el-multi", type: "Elimination", kind: "Multi", taps: `<i>Today</i> · ${TAPS_TODAY}<br>Taps: <i>How it's done</i> · ${TAPS_HOW}`,
+        about: "While it runs and you're in: the <b>Today</b> checklist as tiles (How it's done stays hidden, as now). Before it starts, once you're out, or watching: <b>How it's done</b> as tiles, with the daily target.",
+        frames: [
+          ["Nothing done yet", todayCard([["squat", 0, 20], ["pushup", 0, 15], ["burpee", 0, 10]])],
+          ["Partly done", todayCard([["squat", 22, 20], ["pushup", 9, 15], ["burpee", 0, 10]])],
+          ["All done · safe for today", todayCard([["squat", 22, 20], ["pushup", 15, 15], ["burpee", 12, 10]])],
+          ["2 workouts (your screenshot)", todayCard([["jumping", 0, 5], ["squat", 0, 5]], { day: [3, 7], left: "14h 14m" })],
+          ["With Steps (counted automatically)", todayCard([["steps", 3200, 5000], ["jumping", 20, 20], ["squat", 5, 20]])],
+          ["Steps syncing (tapped)", todayCard([["steps", 3200, 5000, "sync"], ["jumping", 20, 20], ["squat", 5, 20]])],
+          ["5 workouts · scrolls", todayCard([["squat", 20, 20], ["pushup", 6, 15], ["burpee", 0, 10], ["jumping", 30, 30], ["highknee", 12, 40]])],
+          ["One the app can't record", todayCard([["squat", 12, 20], ["plank", 0, 60], ["pushup", 15, 15]])],
+          ["Before it starts · watching", howCard([["squat", "20 a day"], ["pushup", "15 a day"], ["burpee", "10 a day"]])],
+          ["You're out", outCard("Lasted 2 days · 96 reps · missed push-ups on day 3") + howCard([["squat", "20 a day"], ["pushup", "15 a day"], ["burpee", "10 a day"]])],
+          ["With Steps · before it starts", howCard([["steps", "5,000 steps / day"], ["jumping", "20 a day"], ["squat", "20 a day"]])],
+        ] },
+      { id: "el-fb", type: "Elimination", kind: "Full Body", taps: TAPS_HOW,
+        about: "The <b>Today</b> card stays as it is; <b>How it's done</b> below it becomes tiles.",
+        frames: [
+          ["Not finished today", fbToday.none + fbHow()],
+          ["Stopped partway", fbToday.stopped + fbHow()],
+          ["Done for today", fbToday.done + fbHow()],
+          ["You're out", outCard("Lasted 2 days · 290 reps · didn't finish on day 3") + fbHow()],
+          ["Before it starts · watching", fbHow()],
+        ] },
+    ];
+
+    /* ── controls + render ── */
+    let show = "all", theme = "light";
+    function controls() {
+      const b = (on, js, t) => `<button class="${on ? "on" : ""}" onclick="${js}">${t}</button>`;
+      document.getElementById("ctl").innerHTML = `
+        <div class="g"><em>Show</em>${b(show === "all", "MT.show('all')", "All")}${b(show === "Standard", "MT.show('Standard')", "Standard")}${b(show === "Elimination", "MT.show('Elimination')", "Elimination")}</div>
+        <div class="g"><em>Theme</em>${b(theme === "light", "MT.theme('light')", "Light")}${b(theme === "dark", "MT.theme('dark')", "Dark")}</div>`;
+    }
+    function measure() {
+      document.querySelectorAll(".fr").forEach((f) => {
+        const c = f.querySelector(".card.tiles"), h = f.querySelector(".hgt");
+        if (h) h.textContent = c ? `${c.offsetHeight} px` : "no tiles";
+      });
+    }
+    function render() {
+      controls();
+      const only = new URLSearchParams(location.search).get("only");
+      const list = SECTIONS.filter((s) => (only ? s.id === only : show === "all" || s.type === show));
+      document.getElementById("page").innerHTML = list.map((s) => `<div class="sec" id="${s.id}">
+        <div class="sec-h"><span class="tag${s.type === "Elimination" ? " el" : ""}">${s.type}</span><h2>${s.kind}</h2>
+          <p>${s.about}${s.taps ? `<br>Taps: ${s.taps}` : ""}</p></div>
+        <div class="frames">${s.frames.map(([cap, html]) => `<div class="fr">
+          <div class="fr-cap"><span>${cap}</span><span class="hgt"></span></div><div class="phone">${html}</div></div>`).join("")}</div></div>`).join("");
+      if (window.Icons.init) window.Icons.init(document.getElementById("page"));
+      measure();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    }
+    window.MT = {
+      show(v) { show = v; render(); },
+      theme(v) { theme = v; document.documentElement.setAttribute("data-theme", v); render(); },
+    };
+    const q = new URLSearchParams(location.search);
+    if (q.get("theme") === "dark") { theme = "dark"; document.documentElement.setAttribute("data-theme", "dark"); }
+    if (q.get("show")) show = q.get("show");
+    render();
+    window.addEventListener("load", measure);
+  })();
+  </script>
+</body>
+</html>

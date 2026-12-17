@@ -154,15 +154,20 @@ window.CMulti = (function () {
       ${rules().map((t, i) => `<div>${I(ic[i] || "check", 16)}<span>${t}</span></div>`).join("")}
       <div>${I("clock", 16)}<span>${extra}</span></div></div>` });
   }
-  // How it's done — the workouts in order, or the routine at its level; each row opens the exercise demo
+  /* How it's done — the workouts in order (Multi) or the routine at its level (Full Body), as mini tiles in one
+     sideways rail (2026-12-16, the user's pick; parity/features/challenge-workout-tiles). No numbers: the rail's order is
+     the order. The icon opens the demo; the rest of the tile starts that workout while the main button is Start (Full
+     Body: the whole routine), else it opens the demo too. Hidden while the Multi Elimination Today checklist shows — its
+     tiles open the same demos (as the apps, 2026-11-05). */
+  const canStart = () => !!st.me && st.me.status !== "OUT" && st.phase === "RUNNING";
+  const tileIcon = (k) => `<span class="ic" onclick="event.stopPropagation();CMulti.demo('${k}')">${W(exI(k), 42)}<i class="play">${I("play", 8)}</i></span>`;
   function doneCard() {
-    if (isM()) return `<div class="mw-card"><div class="mw-card-h">${I("play", 15)} How it's done<span>Tap one to watch the demo</span></div>
-      ${MULTI.workouts.map((w, i) => `<button class="mw-ex" onclick="CMulti.demo('${w.k}')"><span class="n">${i + 1}</span><span class="ic">${W(exI(w.k), 26)}</span>
-        <span class="tx">${exN(w.k)}</span>${st.elim ? `<span class="t">${w.t} a day</span>` : ""}<span class="chev">${I("chevron", 16)}</span></button>`).join("")}</div>`;
-    return `<div class="mw-card"><div class="mw-card-h">${I("play", 15)} How it's done<span>${FB.routine} · ${FB.level} · 1 round</span></div>
-      ${FB.steps.map(([k, r], i) => `<button class="mw-ex" onclick="CMulti.demo('${k}')"><span class="n">${i + 1}</span><span class="ic">${W(exI(k), 26)}</span>
-        <span class="tx">${exN(k)}</span><span class="t">${r} reps</span><span class="chev">${I("chevron", 16)}</span></button>`).join("")}
-      <div class="mw-foot">${fbReps()} reps in one full session</div></div>`;
+    if (isM() && st.elim && st.phase === "RUNNING" && st.me && st.me.status !== "OUT") return "";
+    const rows = isM() ? MULTI.workouts.map((w) => [w.k, st.elim ? `${w.t} a day` : ""]) : FB.steps.map(([k, r]) => [k, `${r} reps`]);
+    const tap = (k) => (canStart() ? (isM() ? `CMulti.go('${k}')` : "CMulti.go()") : `CMulti.demo('${k}')`);
+    return `<div class="mw-card"><div class="mw-card-h">${I("play", 15)} How it's done<span>${isM() ? "Tap one to watch the demo" : `${FB.routine} · ${FB.level} · 1 round`}</span></div>
+      <div class="mw-rail">${rows.map(([k, v]) => `<button class="mw-tile" onclick="${tap(k)}">${tileIcon(k)}<span class="nm">${exN(k)}</span>${v ? `<span class="vl">${v}</span>` : ""}</button>`).join("")}</div>
+      ${isM() ? "" : `<div class="mw-foot">${fbReps()} reps in one full session</div>`}</div>`;
   }
 
   /* Today card — Elimination members while it runs */
@@ -174,10 +179,11 @@ window.CMulti = (function () {
     const head = `<div class="el-today-h"><span>Today · Day ${st.day} of ${C.days}</span><span>${I("clock", 13)} 5h 20m left</span></div>`;
     if (isM()) {
       const left = MULTI.workouts.filter((w) => (m.today[w.k] || 0) < w.t).length;
-      const lines = MULTI.workouts.map((w) => { const v = m.today[w.k] || 0, ok = v >= w.t, pct = Math.min(100, Math.round(v / w.t * 100));
-        return `<div class="mw-chk${ok ? " ok" : ""}"><span class="ic">${W(exI(w.k), 24)}</span>
-          <span class="mw-chk-m"><span class="l"><b>${exN(w.k)}</b><span>${v} / ${w.t}</span></span><span class="el-bar"><i style="width:${pct}%"></i></span></span>
-          ${ok ? `<span class="mw-ok">${I("check", 16)}</span>` : `<button class="mw-go" onclick="CMulti.go('${w.k}')">Start</button>`}</div>`; }).join("");
+      // Mini tiles (2026-12-16): the tile starts that workout until it's met (then a corner ✓, no start); the icon opens
+      // the demo; the bar runs along the tile's bottom edge.
+      const lines = `<div class="mw-rail">${MULTI.workouts.map((w) => { const v = m.today[w.k] || 0, ok = v >= w.t, pct = Math.min(100, Math.round(v / w.t * 100));
+        return `<button class="mw-tile${ok ? " ok" : ""}"${ok ? "" : ` onclick="CMulti.go('${w.k}')"`}>${ok ? `<span class="mw-corner ok">${I("check", 11)}</span>` : ""}
+          ${tileIcon(w.k)}<span class="nm">${exN(w.k)}</span><span class="vl">${v} / ${w.t}</span><i class="edge" style="width:${pct}%"></i></button>`; }).join("")}</div>`;
       return `<div class="el-today mw-today${left ? "" : " ok"}">${head}
         <div class="mw-status${left ? "" : " ok"}">${left ? `${I("target", 15)} ${left} workout${left > 1 ? "s" : ""} left` : `${I("check", 15)} Safe for today`}</div>
         ${lines}<div class="el-today-f"><span>${left ? "Finish every workout to stay in." : "Come back tomorrow — same targets."}</span></div></div>`;
